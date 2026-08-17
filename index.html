@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>StockSense — Predictive Inventory Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pine:#0A4A39;          /* deep emerald */
+  --pine-2:#0E5E48;
+  --emerald:#148A62;
+  --mint:#4FA98A;
+  --mint-soft:#DCEFE6;
+  --cream:#FAF6EC;         /* warm cream */
+  --cream-2:#F1EADA;
+  --line:#E3DAC4;
+  --ink:#1C241F;
+  --mute:#6E7A72;
+  --amber:#DGA124;
+  --amber:#DFA124;         /* warning */
+  --amber-deep:#A97708;
+  --clay:#C0503A;          /* critical */
+  --radius:14px;
+  --shadow:0 4px 18px rgba(10,74,57,.09);
+  --font-display:'Sora',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font-display);
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  padding-bottom:84px;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select{font-family:inherit}
+
+/* ---------- Header ---------- */
+header{
+  background:var(--pine);
+  color:#fff;
+  padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 16px;
+  position:sticky;top:0;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{
+  width:34px;height:34px;border-radius:9px;flex:0 0 34px;
+  background:repeating-linear-gradient(135deg,var(--amber) 0 4px,var(--pine-2) 4px 8px);
+  display:flex;align-items:center;justify-content:center;
+}
+.brand h1{font-size:1.05rem;font-weight:800;letter-spacing:.01em}
+.brand .tag{font-size:.68rem;opacity:.78;font-weight:400;display:block;letter-spacing:.03em}
+.header-stats{display:flex;gap:8px;margin-top:14px}
+.hstat{
+  flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;padding:8px 10px;
+}
+.hstat b{font-family:var(--font-mono);font-size:1.05rem;display:block}
+.hstat span{font-size:.62rem;opacity:.78;letter-spacing:.05em;text-transform:uppercase}
+.hstat.warn b{color:var(--amber)}
+.hstat.bad b{color:#FFA894}
+.hstat.acc b{color:#8FE3C0}
+
+/* ---------- Layout ---------- */
+main{max-width:680px;margin:0 auto;padding:16px 14px 20px}
+.screen{display:none}
+.screen.active{display:block;animation:fadein .22s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.sec{
+  font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);
+  margin:18px 2px 10px;font-weight:700;
+}
+h2.sec:first-child{margin-top:2px}
+
+/* ---------- Cards ---------- */
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin-bottom:10px;box-shadow:var(--shadow);
+}
+.empty{text-align:center;padding:36px 20px;color:var(--mute)}
+.empty .big{font-size:2rem;margin-bottom:8px}
+.empty p{font-size:.85rem;line-height:1.5;margin-bottom:14px}
+
+/* insight cards */
+.insight{display:flex;gap:12px;align-items:flex-start}
+.insight .dot{
+  width:38px;height:38px;border-radius:10px;flex:0 0 38px;
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem;
+}
+.insight.critical .dot{background:#F7E3DD;color:var(--clay)}
+.insight.watch .dot{background:#F8EDD2;color:var(--amber-deep)}
+.insight.good .dot{background:var(--mint-soft);color:var(--emerald)}
+.insight.info .dot{background:#E4EFE9;color:var(--pine-2)}
+.insight h3{font-size:.9rem;font-weight:700;margin-bottom:2px}
+.insight p{font-size:.8rem;color:var(--mute);line-height:1.45}
+.insight p b{color:var(--ink);font-family:var(--font-mono);font-weight:600;font-size:.78rem}
+
+/* ---------- Product row ---------- */
+.prod{padding:14px 14px 12px}
+.prod-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.prod-name{font-weight:700;font-size:.95rem}
+.prod-meta{font-size:.72rem;color:var(--mute);margin-top:2px}
+.prod-meta b{font-family:var(--font-mono);color:var(--ink);font-weight:600}
+.badge{
+  font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:4px 9px;border-radius:999px;white-space:nowrap;
+}
+.badge.critical{background:#F7E3DD;color:var(--clay)}
+.badge.watch{background:#F8EDD2;color:var(--amber-deep)}
+.badge.good{background:var(--mint-soft);color:var(--emerald)}
+.badge.idle{background:var(--cream-2);color:var(--mute)}
+
+/* forecast strip */
+.strip-wrap{margin-top:12px}
+.strip-label{
+  display:flex;justify-content:space-between;font-size:.6rem;color:var(--mute);
+  letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;
+}
+.strip-label .fut{color:var(--emerald)}
+.strip{width:100%;height:56px;display:block}
+.prod-foot{
+  display:flex;justify-content:space-between;align-items:center;margin-top:10px;
+  padding-top:10px;border-top:1px dashed var(--line);
+}
+.runout{font-size:.74rem;color:var(--mute)}
+.runout b{font-family:var(--font-mono);font-weight:700}
+.runout.b-critical b{color:var(--clay)}
+.runout.b-watch b{color:var(--amber-deep)}
+.runout.b-good b{color:var(--emerald)}
+.mini-actions{display:flex;gap:6px}
+.mini-btn{
+  font-size:.7rem;font-weight:700;padding:7px 11px;border-radius:8px;
+  background:var(--cream-2);color:var(--ink);
+}
+.mini-btn.restock{background:var(--mint-soft);color:var(--pine-2)}
+.mini-btn.del{color:var(--clay);background:#F7E3DD}
+
+/* ---------- Explainability panel ---------- */
+details.explain{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+details.explain summary{
+  list-style:none;cursor:pointer;font-size:.72rem;font-weight:700;color:var(--pine-2);
+  display:flex;align-items:center;gap:6px;user-select:none;
+}
+details.explain summary::-webkit-details-marker{display:none}
+details.explain summary::before{content:'▸';transition:.15s;font-size:.8rem}
+details.explain[open] summary::before{transform:rotate(90deg)}
+.explain-body{margin-top:10px;font-size:.76rem;color:var(--mute);line-height:1.5}
+.method-table{width:100%;border-collapse:collapse;margin:8px 0 10px}
+.method-table td{padding:6px 4px;border-bottom:1px solid var(--cream-2);font-size:.72rem}
+.method-table .mname{font-weight:600;color:var(--ink)}
+.method-table .best .mname::after{content:' ✓ used';color:var(--emerald);font-size:.62rem;font-weight:700}
+.acc-bar{height:6px;background:var(--cream-2);border-radius:99px;overflow:hidden;margin-top:3px}
+.acc-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pine-2),var(--emerald));border-radius:99px}
+.method-table .best .acc-bar i{background:linear-gradient(90deg,var(--emerald),var(--mint))}
+.acc-num{font-family:var(--font-mono);font-weight:700;color:var(--ink);text-align:right;white-space:nowrap}
+.fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.fact{background:var(--cream);border:1px solid var(--cream-2);border-radius:9px;padding:7px 9px}
+.fact b{display:block;font-family:var(--font-mono);font-size:.82rem;color:var(--ink)}
+.fact span{font-size:.6rem;letter-spacing:.05em;text-transform:uppercase}
+.formula{
+  margin-top:8px;background:var(--pine);color:#CFE9DD;border-radius:9px;padding:8px 10px;
+  font-family:var(--font-mono);font-size:.64rem;line-height:1.5;
+}
+
+/* ---------- Forms ---------- */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+.field input,.field select{
+  width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;
+  font-size:.95rem;background:#fff;color:var(--ink);
+}
+.field input:focus,.field select:focus{outline:2px solid var(--emerald);outline-offset:1px;border-color:var(--emerald)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{
+  width:100%;padding:13px;border-radius:11px;font-size:.92rem;font-weight:700;
+  background:var(--pine);color:#fff;
+}
+.btn.gold{background:var(--amber);color:#3A2B05}
+.btn.ghost{background:var(--cream-2);color:var(--ink)}
+.btn:active{transform:scale(.985)}
+
+/* ---------- Sell screen ---------- */
+.sell-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sell-tile{
+  background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);
+  padding:14px 12px;text-align:left;box-shadow:var(--shadow);
+}
+.sell-tile:active{border-color:var(--amber);transform:scale(.98)}
+.sell-tile .nm{font-weight:700;font-size:.85rem}
+.sell-tile .st{font-size:.68rem;color:var(--mute);margin-top:3px;font-family:var(--font-mono)}
+.sell-tile .st.low{color:var(--clay);font-weight:600}
+
+/* qty sheet */
+.sheet-bg{
+  position:fixed;inset:0;background:rgba(10,74,57,.45);z-index:60;
+  display:none;align-items:flex-end;justify-content:center;
+}
+.sheet-bg.open{display:flex}
+.sheet{
+  background:#fff;border-radius:18px 18px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 20px);
+  width:100%;max-width:680px;animation:up .22s ease;
+}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{font-size:1rem;margin-bottom:2px}
+.sheet .sub{font-size:.75rem;color:var(--mute);margin-bottom:14px}
+.qty-row{display:flex;align-items:center;gap:14px;justify-content:center;margin:14px 0 18px}
+.qty-btn{
+  width:52px;height:52px;border-radius:14px;background:var(--cream-2);
+  font-size:1.5rem;font-weight:700;color:var(--pine);
+}
+.qty-val{font-family:var(--font-mono);font-size:2.2rem;font-weight:700;min-width:80px;text-align:center}
+
+/* ---------- Trends / accuracy ---------- */
+.chart-card svg{width:100%;display:block}
+.legend{display:flex;gap:14px;font-size:.68rem;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.acc-hero{
+  background:linear-gradient(135deg,var(--pine),var(--pine-2));color:#fff;text-align:center;
+  border:none;padding:22px 16px;
+}
+.acc-hero .huge{font-family:var(--font-mono);font-size:2.6rem;font-weight:700;color:#8FE3C0}
+.acc-hero .lbl{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.acc-hero p{font-size:.72rem;opacity:.75;margin-top:8px;line-height:1.5}
+
+/* ---------- Toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+  background:var(--pine);color:#fff;padding:11px 18px;border-radius:999px;
+  font-size:.82rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:80;
+  box-shadow:0 8px 24px rgba(10,74,57,.35);white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- Tab bar ---------- */
+nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:#fff;border-top:1px solid var(--line);
+  display:flex;padding-bottom:env(safe-area-inset-bottom,0px);
+}
+nav button{
+  flex:1;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:.62rem;font-weight:700;letter-spacing:.03em;color:var(--mute);
+}
+nav button.active{color:var(--pine)}
+nav button.active .ic{background:var(--amber)}
+nav .ic{
+  width:34px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  background:transparent;transition:.15s;
+}
+nav svg{width:18px;height:18px}
+@media (min-width:680px){.sell-grid{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M2 13 L6 8 L9.5 10.5 L15 3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15 3.5 L15 7.5 M15 3.5 L11 3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1>StockSense
+      <span class="tag">Predictive inventory intelligence</span>
+    </h1>
+  </div>
+  <div class="header-stats" id="headerStats"></div>
+</header>
+
+<main>
+
+  <!-- INSIGHTS -->
+  <section class="screen active" id="scr-insights">
+    <div id="insightsList"></div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="screen" id="scr-products">
+    <h2 class="sec">Add product</h2>
+    <div class="card">
+      <div class="field"><label for="pName">Product name</label>
+        <input id="pName" placeholder="e.g. Peak Milk 400g"></div>
+      <div class="row2">
+        <div class="field"><label for="pStock">Current stock</label>
+          <input id="pStock" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+        <div class="field"><label for="pUnit">Unit</label>
+          <select id="pUnit">
+            <option>pcs</option><option>tins</option><option>bags</option><option>cartons</option>
+            <option>litres</option><option>kg</option><option>packs</option><option>bottles</option>
+          </select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="pPrice">Selling price (₦)</label>
+          <input id="pPrice" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+        <div class="field"><label for="pLead">Restock lead time (days)</label>
+          <input id="pLead" type="number" inputmode="numeric" min="0" value="3"></div>
+      </div>
+      <button class="btn" onclick="addProduct()">Add product</button>
+    </div>
+    <h2 class="sec">Your products</h2>
+    <div id="productList"></div>
+  </section>
+
+  <!-- SELL -->
+  <section class="screen" id="scr-sell">
+    <h2 class="sec">Record a sale — tap a product</h2>
+    <div class="sell-grid" id="sellGrid"></div>
+  </section>
+
+  <!-- TRENDS -->
+  <section class="screen" id="scr-trends">
+    <div id="trendsArea"></div>
+  </section>
+
+</main>
+
+<!-- Quantity sheet -->
+<div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <h3 id="sheetTitle">Sell</h3>
+    <div class="sub" id="sheetSub"></div>
+    <div class="qty-row">
+      <button class="qty-btn" onclick="bumpQty(-1)">−</button>
+      <div class="qty-val" id="qtyVal">1</div>
+      <button class="qty-btn" onclick="bumpQty(1)">+</button>
+    </div>
+    <button class="btn gold" id="sheetConfirm">Confirm</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<nav>
+  <button class="active" data-scr="insights" onclick="go('insights',this)">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M18 6h3v3"/></svg></span>Insights</button>
+  <button data-scr="products" onclick="go('products',this)">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span>Products</button>
+  <button data-scr="sell" onclick="go('sell',this)">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.7 12.4a1.5 1.5 0 0 0 1.5 1.1h8.9a1.5 1.5 0 0 0 1.4-1.1L21.5 8H6"/></svg></span>Sell</button>
+  <button data-scr="trends" onclick="go('trends',this)">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>Accuracy</button>
+</nav>
+
+<script>
+/* =========================================================
+   StockSense v2 — data layer
+========================================================= */
+const KEY='stocksense_v2';
+const DAY=86400000;
+let state=load();
+
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.products)return d;}catch(e){}
+  return {products:[],sales:[]};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function uid(){return Math.random().toString(36).slice(2,9);}
+function today0(){const d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+function fmtN(n){return '₦'+Math.round(n).toLocaleString('en-NG');}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const DOWN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+/* =========================================================
+   PREDICTION ENGINE
+   Three forecasting methods compete per product:
+     A. Weighted-recent (exponentially weighted mean)
+     B. Simple moving average (7-day)
+     C. Exponential smoothing (SES, alpha = 0.3)
+   Each is backtested on the last 7 days (walk-forward
+   validation): forecast day-by-day using only earlier data,
+   compare to actual sales, score with WAPE-based accuracy
+   (100 × (1 − Σ|error| / Σactual)) plus MAPE for reference.
+   The most accurate method wins and drives the live forecast.
+========================================================= */
+function dailySeries(pid,days){
+  const start=today0()-(days-1)*DAY;
+  const arr=new Array(days).fill(0);
+  for(const s of state.sales){
+    if(s.p!==pid)continue;
+    const i=Math.floor((s.t-start)/DAY);
+    if(i>=0&&i<days)arr[i]+=s.q;
+  }
+  return arr; // index 0 = oldest, last = today
+}
+
+/* --- the three rate estimators --- */
+function rateWeighted(arr){
+  let w=0,v=0;const a=0.14;
+  for(let i=0;i<arr.length;i++){const wt=Math.exp(-a*(arr.length-1-i));w+=wt;v+=arr[i]*wt;}
+  return w?v/w:0;
+}
+function rateSMA(arr){
+  const s=arr.slice(-7);
+  return s.length?s.reduce((x,y)=>x+y,0)/s.length:0;
+}
+function rateSES(arr){
+  if(!arr.length)return 0;
+  let l=arr[0];const a=0.3;
+  for(let i=1;i<arr.length;i++)l=a*arr[i]+(1-a)*l;
+  return l;
+}
+const METHODS=[
+  {key:'weighted',name:'Weighted recent',fn:rateWeighted,desc:'Recent days count more'},
+  {key:'sma',name:'Moving average (7d)',fn:rateSMA,desc:'Plain 7-day average'},
+  {key:'ses',name:'Exp. smoothing',fn:rateSES,desc:'Classic SES, α = 0.3'},
+];
+
+/* --- day-of-week factors from a given history slice --- */
+function dowFactors(arr,endTs){
+  const startTs=endTs-(arr.length-1)*DAY;
+  const sum=new Array(7).fill(0),cnt=new Array(7).fill(0);
+  for(let i=0;i<arr.length;i++){
+    const d=new Date(startTs+i*DAY).getDay();
+    sum[d]+=arr[i];cnt[d]++;
+  }
+  const overall=arr.reduce((a,b)=>a+b,0)/arr.length;
+  return sum.map((s,d)=>{
+    if(overall<=0)return 1;
+    const avg=s/Math.max(1,cnt[d]);
+    return Math.min(2.2,Math.max(0.35,(avg/overall)||1));
+  });
+}
+
+/* --- walk-forward backtest over the last `hold` days --- */
+function backtest(hist,hold=7){
+  const n=hist.length;
+  const res=METHODS.map(m=>({key:m.key,name:m.name,desc:m.desc,absErr:0,pctErr:0,pts:0}));
+  let actSum=0;
+  for(let h=hold;h>=1;h--){
+    const idx=n-h;                    // day being predicted
+    const train=hist.slice(0,idx);
+    if(train.reduce((a,b)=>a+b,0)<3)continue; // not enough signal yet
+    const dayTs=today0()-(h-1)*DAY;
+    const dF=dowFactors(train,dayTs-DAY);
+    const actual=hist[idx];
+    actSum+=actual;
+    for(let m=0;m<METHODS.length;m++){
+      const pred=Math.max(0,METHODS[m].fn(train)*dF[new Date(dayTs).getDay()]);
+      const err=Math.abs(pred-actual);
+      res[m].absErr+=err;
+      res[m].pctErr+=err/Math.max(actual,1);   // MAPE term (floor 1 to survive zero-sale days)
+      res[m].pts++;
+    }
+  }
+  for(const r of res){
+    r.accuracy = (r.pts&&actSum>0)? Math.max(0,Math.round(100*(1-r.absErr/actSum))) : null;
+    r.mape = r.pts? Math.round(100*r.pctErr/r.pts) : null;
+  }
+  return {results:res,actSum};
+}
+
+/* --- full per-product analysis --- */
+function analyze(p){
+  const hist=dailySeries(p.id,28);
+  const totalSold=hist.reduce((a,b)=>a+b,0);
+
+  // method contest
+  const bt=backtest(hist,7);
+  let best=bt.results[0];
+  for(const r of bt.results)if(r.accuracy!==null&&(best.accuracy===null||r.accuracy>best.accuracy))best=r;
+  const bestFn=METHODS.find(m=>m.key===best.key).fn;
+  let rate=bestFn(hist);
+
+  // trend
+  const last7=hist.slice(-7).reduce((a,b)=>a+b,0)/7;
+  const prev7=hist.slice(-14,-7).reduce((a,b)=>a+b,0)/7;
+  let trend=0;
+  if(prev7>0.05)trend=(last7-prev7)/prev7;
+  else if(last7>0.05)trend=1;
+
+  // day-of-week
+  const dowF=dowFactors(hist,today0());
+  const busiest=dowF.indexOf(Math.max(...dowF));
+
+  // 14-day forecast + stockout simulation
+  const forecast=[];let stock=p.stock;let daysLeft=null;
+  const tGain=Math.min(0.5,Math.max(-0.4,trend))/14;
+  for(let d=1;d<=14;d++){
+    const date=new Date(today0()+d*DAY);
+    const f=Math.max(0,rate*(1+tGain*d)*dowF[date.getDay()]);
+    forecast.push(f);
+    if(daysLeft===null){stock-=f;if(stock<=0)daysLeft=d;}
+  }
+  if(daysLeft===null&&rate>0.05){
+    daysLeft=Math.round(p.stock/Math.max(rate,0.05));
+    if(daysLeft>60)daysLeft=61;
+  }
+
+  const lead=p.lead||3;
+  const reorderQty=Math.max(0,Math.ceil(rate*(lead+7)*1.3-p.stock));
+
+  let status='idle';
+  if(rate<=0.05&&totalSold===0)status='idle';
+  else if(daysLeft!==null&&daysLeft<=lead)status='critical';
+  else if(daysLeft!==null&&daysLeft<=lead+4)status='watch';
+  else status='good';
+
+  return {hist,rate,trend,dowF,busiest,forecast,daysLeft,reorderQty,status,totalSold,last7,
+          methods:bt.results,best,actSum:bt.actSum};
+}
+
+/* --- system-wide accuracy (weighted across products) --- */
+function systemAccuracy(analyzed){
+  let err=0,act=0;
+  for(const {a} of analyzed){
+    if(a.best.accuracy===null)continue;
+    err+=a.best.absErr;act+=a.actSum;
+  }
+  return act>0? Math.max(0,Math.round(100*(1-err/act))) : null;
+}
+
+/* =========================================================
+   Insights feed
+========================================================= */
+function buildInsights(){
+  const items=[];
+  const analyzed=state.products.map(p=>({p,a:analyze(p)}));
+
+  for(const {p,a} of analyzed){
+    if(a.status==='critical'&&a.daysLeft!==null){
+      items.push({rank:0,cls:'critical',icon:'⚠',title:`${p.name} — reorder now`,
+        body:`At the current pace it runs out in <b>${a.daysLeft} day${a.daysLeft>1?'s':''}</b>, but restocking takes <b>${p.lead||3} days</b>. Suggested order: <b>${a.reorderQty} ${p.unit}</b>.`});
+    }else if(a.status==='watch'&&a.daysLeft!==null){
+      items.push({rank:1,cls:'watch',icon:'⏳',title:`${p.name} — running low soon`,
+        body:`Predicted stockout in <b>${a.daysLeft} days</b>. Plan an order of about <b>${a.reorderQty} ${p.unit}</b> this week.`});
+    }
+    if(a.trend>0.25&&a.last7>=0.3){
+      items.push({rank:2,cls:'info',icon:'📈',title:`Demand rising for ${p.name}`,
+        body:`Sales are up <b>${Math.round(a.trend*100)}%</b> vs the previous week — customers want more of this. Consider stocking extra.`});
+    }
+    if(a.trend<-0.3&&a.totalSold>3){
+      items.push({rank:3,cls:'info',icon:'📉',title:`${p.name} slowing down`,
+        body:`Sales dropped <b>${Math.round(-a.trend*100)}%</b> vs last week. Hold off on big restocks.`});
+    }
+    if(a.totalSold===0&&p.stock>0&&state.sales.length>5){
+      items.push({rank:4,cls:'watch',icon:'🪙',title:`${p.name} isn't moving`,
+        body:`No sales recorded in 28 days while <b>${p.stock} ${p.unit}</b> sit on the shelf. Money is tied up here — consider a promo.`});
+    }
+  }
+
+  const sysAcc=systemAccuracy(analyzed);
+  if(sysAcc!==null){
+    items.push({rank:5,cls:'good',icon:'🎯',title:`Forecasts are ${sysAcc}% accurate`,
+      body:`Measured by backtesting the last 7 days: the system predicted each day using only earlier data, then compared with what actually sold. Details in the <b>Accuracy</b> tab.`});
+  }
+
+  const dowTot=new Array(7).fill(0);
+  for(const s of state.sales){dowTot[new Date(s.t).getDay()]+=s.q;}
+  const total=dowTot.reduce((a,b)=>a+b,0);
+  if(total>10){
+    const bd=dowTot.indexOf(Math.max(...dowTot));
+    items.push({rank:6,cls:'good',icon:'🛒',title:`${DOWN[bd]} is your busiest day`,
+      body:`<b>${Math.round(dowTot[bd]/total*100)}%</b> of weekly sales happen on ${DOWN[bd]}s — stock up the evening before.`});
+  }
+
+  const weekAgo=today0()-6*DAY;
+  const rev={};
+  for(const s of state.sales){if(s.t>=weekAgo){rev[s.p]=(rev[s.p]||0)+s.q;}}
+  const topId=Object.keys(rev).sort((a,b)=>rev[b]-rev[a])[0];
+  if(topId){
+    const tp=state.products.find(x=>x.id===topId);
+    if(tp)items.push({rank:7,cls:'good',icon:'⭐',title:`Best seller this week: ${tp.name}`,
+      body:`<b>${rev[topId]} ${tp.unit}</b> sold in the last 7 days — about <b>${fmtN(rev[topId]*tp.price)}</b> in revenue.`});
+  }
+
+  items.sort((a,b)=>a.rank-b.rank);
+  return {items,analyzed,sysAcc};
+}
+
+/* =========================================================
+   Forecast strip (SVG)
+========================================================= */
+function stripSVG(a){
+  const past=a.hist.slice(-14),fut=a.forecast;
+  const all=[...past,...fut];
+  const max=Math.max(1,...all);
+  const W=300,H=56,n=all.length,gap=2;
+  const bw=(W-(n-1)*gap)/n;
+  let bars='';
+  all.forEach((v,i)=>{
+    const h=Math.max(1.5,(v/max)*(H-14));
+    const x=i*(bw+gap),y=H-10-h;
+    if(i<past.length){
+      bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="#0A4A39" opacity="${0.45+0.55*(i/past.length)}"/>`;
+    }else{
+      bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="none" stroke="#4FA98A" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+    }
+  });
+  const dx=past.length*(bw+gap)-gap/2;
+  bars+=`<line x1="${dx}" y1="2" x2="${dx}" y2="${H-8}" stroke="#DFA124" stroke-width="1.6" stroke-dasharray="2 3"/>`;
+  if(a.daysLeft!==null&&a.daysLeft<=14){
+    const fx=(past.length+a.daysLeft-1)*(bw+gap)+bw/2;
+    bars+=`<circle cx="${fx.toFixed(1)}" cy="${H-4}" r="3.4" fill="#C0503A"/>`;
+  }
+  return `<svg class="strip" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${bars}</svg>`;
+}
+
+/* =========================================================
+   Explainability panel
+========================================================= */
+function explainHTML(p,a){
+  if(a.best.accuracy===null){
+    return `<details class="explain"><summary>How is this predicted?</summary>
+      <div class="explain-body">Not enough sales history yet. After about a week of recorded sales, StockSense backtests three forecasting methods on your data, measures each one's accuracy, and uses the winner. The full working will appear here.</div></details>`;
+  }
+  const rows=a.methods.map(m=>`
+    <tr class="${m.key===a.best.key?'best':''}">
+      <td style="width:48%"><span class="mname">${m.name}</span>
+        <div style="font-size:.62rem">${m.desc}</div></td>
+      <td><div class="acc-bar"><i style="width:${m.accuracy??0}%"></i></div></td>
+      <td class="acc-num">${m.accuracy===null?'—':m.accuracy+'%'}</td>
+    </tr>`).join('');
+  const trendTxt=a.trend>0.05?`▲ +${Math.round(a.trend*100)}%`:a.trend<-0.05?`▼ ${Math.round(a.trend*100)}%`:'— steady';
+  return `<details class="explain"><summary>How is this predicted?</summary>
+    <div class="explain-body">
+      Three forecasting methods were backtested on the last 7 days of <b>${esc(p.name)}</b> sales — each predicted every day using only earlier data, then was scored against what actually sold:
+      <table class="method-table">${rows}</table>
+      <div class="fact-grid">
+        <div class="fact"><b>${a.rate.toFixed(2)} ${esc(p.unit)}/day</b><span>Base demand rate</span></div>
+        <div class="fact"><b>${trendTxt}</b><span>Trend vs last week</span></div>
+        <div class="fact"><b>${DOWN[a.busiest]}</b><span>Busiest day (×${a.dowF[a.busiest].toFixed(1)})</span></div>
+        <div class="fact"><b>${a.methods.find(m=>m.key===a.best.key).mape??'—'}%</b><span>MAPE (avg error)</span></div>
+      </div>
+      <div class="formula">forecast(day) = rate × trend adjustment × day-of-week factor<br>→ simulated 14 days ahead until stock reaches 0</div>
+    </div></details>`;
+}
+
+/* =========================================================
+   Rendering
+========================================================= */
+let _cache=null,_cacheAt=0;
+function cache(){
+  if(!_cache||Date.now()-_cacheAt>400){_cache=buildInsights();_cacheAt=Date.now();}
+  return _cache;
+}
+function invalidate(){_cache=null;}
+function render(){renderHeader();renderInsights();renderProducts();renderSell();renderTrends();}
+
+function renderHeader(){
+  const {analyzed,sysAcc}=cache();
+  const crit=analyzed.filter(x=>x.a.status==='critical').length;
+  const watch=analyzed.filter(x=>x.a.status==='watch').length;
+  document.getElementById('headerStats').innerHTML=`
+    <div class="hstat"><b>${state.products.length}</b><span>Products</span></div>
+    <div class="hstat ${crit?'bad':''}"><b>${crit}</b><span>Reorder now</span></div>
+    <div class="hstat ${watch?'warn':''}"><b>${watch}</b><span>Low soon</span></div>
+    <div class="hstat acc"><b>${sysAcc===null?'—':sysAcc+'%'}</b><span>Accuracy</span></div>`;
+}
+
+function renderInsights(){
+  const el=document.getElementById('insightsList');
+  if(!state.products.length){
+    el.innerHTML=`<div class="card empty"><div class="big">🔮</div>
+      <p><b>StockSense learns your sales, predicts demand, and proves its own accuracy.</b><br>
+      Add products and record sales — the feed will tell you what will run out, when to reorder, and how reliable each forecast is.</p>
+      <button class="btn gold" onclick="loadDemo()">Load demo shop data</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" onclick="go('products',document.querySelector('[data-scr=products]'))">Add my first product</button>
+    </div>`;
+    return;
+  }
+  const {items}=cache();
+  if(!items.length){
+    el.innerHTML=`<div class="card empty"><div class="big">🌱</div>
+      <p>Everything looks steady. Keep recording sales — predictions get sharper with every entry.</p></div>`;
+    return;
+  }
+  el.innerHTML='<h2 class="sec">Predictions & insights</h2>'+items.map(i=>`
+    <div class="card insight ${i.cls}">
+      <div class="dot">${i.icon}</div>
+      <div><h3>${esc(i.title)}</h3><p>${i.body}</p></div>
+    </div>`).join('');
+}
+
+function renderProducts(){
+  const el=document.getElementById('productList');
+  if(!state.products.length){el.innerHTML=`<div class="card empty"><p>No products yet.</p></div>`;return;}
+  const {analyzed}=cache();
+  const order={critical:0,watch:1,good:2,idle:3};
+  const sorted=[...analyzed].sort((x,y)=>order[x.a.status]-order[y.a.status]);
+  el.innerHTML=sorted.map(({p,a})=>{
+    const badge={critical:'Reorder now',watch:'Low soon',good:'Healthy',idle:'No sales yet'}[a.status];
+    const run=a.status==='idle'
+      ? `Record sales to unlock predictions`
+      : a.daysLeft===null||a.daysLeft>60
+        ? `Selling <b>${a.rate.toFixed(1)}</b>/day · stock covers <b>60+ days</b>`
+        : `Selling <b>${a.rate.toFixed(1)}</b>/day · runs out in <b>~${a.daysLeft} day${a.daysLeft>1?'s':''}</b>`;
+    return `<div class="card prod">
+      <div class="prod-top">
+        <div>
+          <div class="prod-name">${esc(p.name)}</div>
+          <div class="prod-meta"><b>${p.stock}</b> ${esc(p.unit)} in stock · ${fmtN(p.price)} each</div>
+        </div>
+        <span class="badge ${a.status}">${badge}</span>
+      </div>
+      <div class="strip-wrap">
+        <div class="strip-label"><span>Past 14 days</span><span class="fut">Next 14 days (predicted)</span></div>
+        ${stripSVG(a)}
+      </div>
+      <div class="prod-foot">
+        <div class="runout b-${a.status}">${run}</div>
+        <div class="mini-actions">
+          <button class="mini-btn restock" onclick="openRestock('${p.id}')">＋ Stock</button>
+          <button class="mini-btn del" onclick="delProduct('${p.id}')">✕</button>
+        </div>
+      </div>
+      ${explainHTML(p,a)}
+    </div>`;
+  }).join('');
+}
+
+function renderSell(){
+  const el=document.getElementById('sellGrid');
+  if(!state.products.length){el.innerHTML=`<div class="card empty" style="grid-column:1/-1"><p>Add products first, then record sales here with one tap.</p></div>`;return;}
+  el.innerHTML=state.products.map(p=>`
+    <button class="sell-tile" onclick="openSell('${p.id}')">
+      <div class="nm">${esc(p.name)}</div>
+      <div class="st ${p.stock<=5?'low':''}">${p.stock} ${esc(p.unit)} left · ${fmtN(p.price)}</div>
+    </button>`).join('');
+}
+
+function renderTrends(){
+  const el=document.getElementById('trendsArea');
+  const {analyzed,sysAcc}=cache();
+  if(state.sales.length<3){
+    el.innerHTML=`<div class="card empty"><div class="big">🎯</div><p>Accuracy and trends appear after a few days of sales data.</p></div>`;return;
+  }
+
+  // accuracy hero
+  const hero=`<div class="card acc-hero">
+    <div class="lbl">Overall forecast accuracy</div>
+    <div class="huge">${sysAcc===null?'—':sysAcc+'%'}</div>
+    <p>Walk-forward backtest over the last 7 days: for every product, each day was predicted using only the data before it, then compared with actual sales. Error metric: weighted absolute percentage error (WAPE).</p>
+  </div>`;
+
+  // per-product method table
+  const perProd=analyzed.filter(x=>x.a.best.accuracy!==null).map(({p,a})=>{
+    const chips=a.methods.map(m=>
+      `<span style="font-size:.62rem;font-family:var(--font-mono);padding:3px 7px;border-radius:99px;
+        background:${m.key===a.best.key?'var(--mint-soft)':'var(--cream-2)'};
+        color:${m.key===a.best.key?'var(--pine-2)':'var(--mute)'};font-weight:600">
+        ${m.name.split(' ')[0]} ${m.accuracy===null?'—':m.accuracy+'%'}</span>`).join(' ');
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--cream-2)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b style="font-size:.8rem">${esc(p.name)}</b>
+        <span style="font-family:var(--font-mono);font-size:.78rem;font-weight:700;color:var(--emerald)">${a.best.accuracy}%</span>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">${chips}</div>
+    </div>`;
+  }).join('');
+
+  // 14-day revenue line
+  const days=14,start=today0()-(days-1)*DAY;
+  const revArr=new Array(days).fill(0);
+  for(const s of state.sales){
+    const i=Math.floor((s.t-start)/DAY);
+    if(i>=0&&i<days){const p=state.products.find(x=>x.id===s.p);if(p)revArr[i]+=s.q*p.price;}
+  }
+  const maxR=Math.max(1,...revArr);
+  const W=320,H=110;
+  const pts=revArr.map((v,i)=>`${(i/(days-1)*(W-20)+10).toFixed(1)},${(H-15-(v/maxR)*(H-30)).toFixed(1)}`);
+  const line=`<svg viewBox="0 0 ${W} ${H}">
+    <polyline points="${pts.join(' ')}" fill="none" stroke="#0A4A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="10,${H-15} ${pts.join(' ')} ${W-10},${H-15}" fill="#0A4A39" opacity="0.07"/>
+    ${pts.map(pt=>`<circle cx="${pt.split(',')[0]}" cy="${pt.split(',')[1]}" r="2.4" fill="#DFA124"/>`).join('')}
+  </svg>`;
+
+  // day-of-week bars
+  const dowTot=new Array(7).fill(0);
+  for(const s of state.sales){const p=state.products.find(x=>x.id===s.p);if(p)dowTot[new Date(s.t).getDay()]+=s.q*p.price;}
+  const dmax=Math.max(1,...dowTot);
+  const labels=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const bw2=34;
+  const dow=`<svg viewBox="0 0 ${7*bw2+20} 120">
+    ${dowTot.map((v,i)=>{
+      const h=(v/dmax)*85;
+      return `<rect x="${10+i*bw2+5}" y="${100-h}" width="${bw2-12}" height="${Math.max(2,h)}" rx="4" fill="${v===dmax?'#DFA124':'#0A4A39'}" opacity="${v===dmax?1:.85}"/>
+      <text x="${10+i*bw2+bw2/2-1}" y="114" text-anchor="middle" font-size="10" fill="#6E7A72" font-family="Sora">${labels[i]}</text>`;
+    }).join('')}
+  </svg>`;
+
+  el.innerHTML=`
+    <h2 class="sec">Forecast accuracy</h2>
+    ${hero}
+    <h2 class="sec">Method comparison — best method per product</h2>
+    <div class="card">${perProd||'<p style="font-size:.8rem;color:var(--mute)">Backtesting needs about a week of sales history.</p>'}</div>
+    <h2 class="sec">Daily revenue — last 14 days</h2>
+    <div class="card chart-card">${line}
+      <div class="legend"><span><i style="background:#0A4A39"></i>Revenue per day</span></div></div>
+    <h2 class="sec">Sales by day of week</h2>
+    <div class="card chart-card">${dow}
+      <div class="legend"><span><i style="background:#DFA124"></i>Busiest day</span></div></div>`;
+}
+
+/* =========================================================
+   Actions
+========================================================= */
+function go(scr,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('scr-'+scr).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  window.scrollTo({top:0});
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function addProduct(){
+  const name=document.getElementById('pName').value.trim();
+  const stock=parseInt(document.getElementById('pStock').value)||0;
+  const unit=document.getElementById('pUnit').value;
+  const price=parseFloat(document.getElementById('pPrice').value)||0;
+  const lead=parseInt(document.getElementById('pLead').value)||3;
+  if(!name){toast('Give the product a name');return;}
+  state.products.push({id:uid(),name,stock,unit,price,lead});
+  save();invalidate();render();
+  document.getElementById('pName').value='';document.getElementById('pStock').value='';
+  document.getElementById('pPrice').value='';
+  toast(`${name} added`);
+}
+function delProduct(id){
+  const p=state.products.find(x=>x.id===id);
+  if(!confirm(`Delete ${p.name} and its sales history?`))return;
+  state.products=state.products.filter(x=>x.id!==id);
+  state.sales=state.sales.filter(s=>s.p!==id);
+  save();invalidate();render();toast('Deleted');
+}
+
+let sheetMode='sell',sheetPid=null,qty=1;
+function openSell(id){sheetMode='sell';openSheet(id,'Record sale','How many sold?');}
+function openRestock(id){sheetMode='restock';openSheet(id,'Add stock','How many arrived?');}
+function openSheet(id,title,sub){
+  sheetPid=id;qty=1;
+  const p=state.products.find(x=>x.id===id);
+  document.getElementById('sheetTitle').textContent=`${title} — ${p.name}`;
+  document.getElementById('sheetSub').textContent=`${sub} (${p.stock} ${p.unit} currently in stock)`;
+  document.getElementById('qtyVal').textContent=qty;
+  document.getElementById('sheetBg').classList.add('open');
+}
+function closeSheet(){document.getElementById('sheetBg').classList.remove('open');}
+function bumpQty(d){qty=Math.max(1,qty+d);document.getElementById('qtyVal').textContent=qty;}
+document.getElementById('sheetConfirm').onclick=()=>{
+  const p=state.products.find(x=>x.id===sheetPid);if(!p)return;
+  if(sheetMode==='sell'){
+    if(qty>p.stock&&!confirm(`Only ${p.stock} ${p.unit} in stock. Record anyway?`))return;
+    p.stock=Math.max(0,p.stock-qty);
+    state.sales.push({p:p.id,q:qty,t:Date.now()});
+    toast(`Sold ${qty} ${p.unit} of ${p.name}`);
+  }else{
+    p.stock+=qty;
+    toast(`Added ${qty} ${p.unit} to ${p.name}`);
+  }
+  save();invalidate();render();closeSheet();
+};
+
+/* =========================================================
+   Demo data — realistic provision shop, 28 days of sales
+========================================================= */
+function loadDemo(){
+  const mk=(name,unit,price,stock,lead)=>({id:uid(),name,unit,price,stock,lead});
+  const milk=mk('Peak Milk 400g','tins',2800,9,3);
+  const rice=mk('Rice 5kg','bags',9500,22,5);
+  const sugar=mk('Sugar 1kg','packs',1900,14,3);
+  const oil=mk('Vegetable Oil 1L','bottles',3200,6,4);
+  const noodles=mk('Indomie carton','cartons',11500,4,2);
+  const soap=mk('Bar Soap','pcs',700,40,3);
+  state.products=[milk,rice,sugar,oil,noodles,soap];
+  state.sales=[];
+  const base={[milk.id]:3.2,[rice.id]:1.1,[sugar.id]:1.8,[oil.id]:1.5,[noodles.id]:1.6,[soap.id]:0.15};
+  const rising={[noodles.id]:1.9,[milk.id]:1.3};
+  for(let d=27;d>=0;d--){
+    const t0=today0()-d*DAY;
+    const dow=new Date(t0).getDay();
+    const wkF=(dow===5||dow===6)?1.6:(dow===0?0.7:1);
+    for(const p of state.products){
+      let r=base[p.id]*wkF;
+      if(rising[p.id])r*=1+((27-d)/27)*(rising[p.id]-1);
+      let n=Math.floor(r)+(Math.random()<(r%1)?1:0);
+      for(let k=0;k<n;k++){
+        const q=Math.random()<0.25?2:1;
+        state.sales.push({p:p.id,q,t:t0+Math.floor(Math.random()*13+7)*3600000});
+      }
+    }
+  }
+  save();invalidate();render();
+  toast('Demo shop loaded — check the Accuracy tab!');
+}
+
+render();
+</script>
+</body>
+</html>
