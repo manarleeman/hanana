@@ -8,89 +8,108 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --pine:#0A4A39;          /* deep emerald */
-  --pine-2:#0E5E48;
-  --emerald:#148A62;
-  --mint:#4FA98A;
-  --mint-soft:#DCEFE6;
-  --cream:#FAF6EC;         /* warm cream */
-  --cream-2:#F1EADA;
-  --line:#E3DAC4;
-  --ink:#1C241F;
-  --mute:#6E7A72;
-  --amber:#DGA124;
-  --amber:#DFA124;         /* warning */
-  --amber-deep:#A97708;
-  --clay:#C0503A;          /* critical */
-  --radius:14px;
-  --shadow:0 4px 18px rgba(10,74,57,.09);
-  --font-display:'Sora',system-ui,sans-serif;
-  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --pine:#0A4A39;--pine-2:#0E5E48;--emerald:#148A62;--mint:#4FA98A;--mint-soft:#DCEFE6;
+  --cream:#FAF6EC;--cream-2:#F1EADA;--line:#E3DAC4;--ink:#1C241F;--mute:#6E7A72;
+  --amber:#DFA124;--amber-deep:#A97708;--clay:#C0503A;
+  --radius:14px;--shadow:0 4px 18px rgba(10,74,57,.09);
+  --font-display:'Sora',system-ui,sans-serif;--font-mono:'JetBrains Mono',ui-monospace,monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{
-  font-family:var(--font-display);
-  background:var(--cream);
-  color:var(--ink);
-  min-height:100vh;
-  padding-bottom:84px;
-}
+body{font-family:var(--font-display);background:var(--cream);color:var(--ink);min-height:100vh}
+body.app{padding-bottom:84px}
 button{font-family:inherit;cursor:pointer;border:none;background:none}
 input,select{font-family:inherit}
 
-/* ---------- Header ---------- */
-header{
-  background:var(--pine);
-  color:#fff;
-  padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 16px;
-  position:sticky;top:0;z-index:40;
+/* ---------- LOGIN ---------- */
+#login{
+  position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,var(--pine),#062E23);
+  display:flex;align-items:center;justify-content:center;padding:24px;
 }
-.brand{display:flex;align-items:center;gap:10px}
-.brand-mark{
-  width:34px;height:34px;border-radius:9px;flex:0 0 34px;
-  background:repeating-linear-gradient(135deg,var(--amber) 0 4px,var(--pine-2) 4px 8px);
+#login.hidden{display:none}
+.login-box{width:100%;max-width:380px;text-align:center;color:#fff}
+.login-mark{
+  width:56px;height:56px;border-radius:16px;margin:0 auto 16px;
+  background:repeating-linear-gradient(135deg,var(--amber) 0 5px,var(--pine-2) 5px 10px);
   display:flex;align-items:center;justify-content:center;
 }
-.brand h1{font-size:1.05rem;font-weight:800;letter-spacing:.01em}
-.brand .tag{font-size:.68rem;opacity:.78;font-weight:400;display:block;letter-spacing:.03em}
-.header-stats{display:flex;gap:8px;margin-top:14px}
-.hstat{
-  flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
-  border-radius:10px;padding:8px 10px;
+.login-box h1{font-size:1.5rem;font-weight:800;margin-bottom:4px}
+.login-box .sub{font-size:.78rem;opacity:.75;margin-bottom:26px}
+.login-card{background:#fff;border-radius:18px;padding:20px;text-align:left;color:var(--ink)}
+.login-card h2{font-size:.95rem;margin-bottom:14px}
+.hint{
+  margin-top:14px;font-size:.68rem;color:rgba(255,255,255,.6);line-height:1.6;
+  background:rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;text-align:left;
 }
-.hstat b{font-family:var(--font-mono);font-size:1.05rem;display:block}
-.hstat span{font-size:.62rem;opacity:.78;letter-spacing:.05em;text-transform:uppercase}
-.hstat.warn b{color:var(--amber)}
-.hstat.bad b{color:#FFA894}
-.hstat.acc b{color:#8FE3C0}
+.hint b{color:var(--amber);font-family:var(--font-mono)}
+.err{background:#F7E3DD;color:var(--clay);font-size:.75rem;padding:8px 10px;border-radius:8px;margin-bottom:10px;display:none}
+.err.show{display:block}
+
+/* ---------- Header ---------- */
+header{background:var(--pine);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 14px;position:sticky;top:0;z-index:40}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:34px;height:34px;border-radius:9px;flex:0 0 34px;
+  background:repeating-linear-gradient(135deg,var(--amber) 0 4px,var(--pine-2) 4px 8px);
+  display:flex;align-items:center;justify-content:center}
+.brand h1{font-size:1rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .tag{font-size:.64rem;opacity:.75;font-weight:400;display:block}
+.userchip{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--amber);color:#3A2B05;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem}
+.userchip .who{font-size:.68rem;line-height:1.25;text-align:right}
+.userchip .who b{display:block;font-size:.74rem}
+.userchip .who span{opacity:.7;font-size:.6rem;letter-spacing:.05em;text-transform:uppercase}
+.logout{background:rgba(255,255,255,.12);border-radius:8px;padding:6px 9px;color:#fff;font-size:.68rem;font-weight:700}
 
 /* ---------- Layout ---------- */
-main{max-width:680px;margin:0 auto;padding:16px 14px 20px}
+main{max-width:720px;margin:0 auto;padding:16px 14px 20px}
 .screen{display:none}
 .screen.active{display:block;animation:fadein .22s ease}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-h2.sec{
-  font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);
-  margin:18px 2px 10px;font-weight:700;
-}
+h2.sec{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:18px 2px 10px;font-weight:700}
 h2.sec:first-child{margin-top:2px}
-
-/* ---------- Cards ---------- */
-.card{
-  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
-  padding:14px;margin-bottom:10px;box-shadow:var(--shadow);
-}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
 .empty{text-align:center;padding:36px 20px;color:var(--mute)}
 .empty .big{font-size:2rem;margin-bottom:8px}
 .empty p{font-size:.85rem;line-height:1.5;margin-bottom:14px}
 
-/* insight cards */
+/* ---------- KPI tiles ---------- */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow)}
+.kpi .k-top{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.kpi .k-ic{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.kpi .k-lab{font-size:.6rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:700;line-height:1.2}
+.kpi .k-val{font-family:var(--font-mono);font-size:1.32rem;font-weight:700;letter-spacing:-.02em}
+.kpi .k-sub{font-size:.64rem;color:var(--mute);margin-top:3px}
+.kpi.k-green .k-ic{background:var(--mint-soft);color:var(--emerald)}
+.kpi.k-amber .k-ic{background:#F8EDD2;color:var(--amber-deep)}
+.kpi.k-clay .k-ic{background:#F7E3DD;color:var(--clay)}
+.kpi.k-clay .k-val{color:var(--clay)}
+.kpi.k-ink .k-ic{background:var(--cream-2);color:var(--pine)}
+.k-up{color:var(--emerald);font-weight:700}
+.k-down{color:var(--clay);font-weight:700}
+
+/* ---------- Charts ---------- */
+.chart-card svg{width:100%;display:block}
+.legend{display:flex;gap:14px;font-size:.66rem;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* ---------- Activity log ---------- */
+.log-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--cream-2);align-items:flex-start}
+.log-item:last-child{border-bottom:none}
+.log-ic{width:28px;height:28px;border-radius:8px;flex:0 0 28px;display:flex;align-items:center;justify-content:center;font-size:.72rem}
+.log-ic.sale{background:var(--mint-soft);color:var(--emerald)}
+.log-ic.stock{background:#E4EFE9;color:var(--pine-2)}
+.log-ic.admin{background:#F8EDD2;color:var(--amber-deep)}
+.log-ic.auth{background:var(--cream-2);color:var(--mute)}
+.log-txt{font-size:.76rem;line-height:1.4;flex:1;min-width:0}
+.log-txt b{font-weight:700}
+.log-meta{font-size:.62rem;color:var(--mute);margin-top:2px;font-family:var(--font-mono)}
+
+/* ---------- insight / product ---------- */
 .insight{display:flex;gap:12px;align-items:flex-start}
-.insight .dot{
-  width:38px;height:38px;border-radius:10px;flex:0 0 38px;
-  display:flex;align-items:center;justify-content:center;font-size:1.05rem;
-}
+.insight .dot{width:38px;height:38px;border-radius:10px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
 .insight.critical .dot{background:#F7E3DD;color:var(--clay)}
 .insight.watch .dot{background:#F8EDD2;color:var(--amber-deep)}
 .insight.good .dot{background:var(--mint-soft);color:var(--emerald)}
@@ -98,53 +117,37 @@ h2.sec:first-child{margin-top:2px}
 .insight h3{font-size:.9rem;font-weight:700;margin-bottom:2px}
 .insight p{font-size:.8rem;color:var(--mute);line-height:1.45}
 .insight p b{color:var(--ink);font-family:var(--font-mono);font-weight:600;font-size:.78rem}
-
-/* ---------- Product row ---------- */
 .prod{padding:14px 14px 12px}
 .prod-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .prod-name{font-weight:700;font-size:.95rem}
 .prod-meta{font-size:.72rem;color:var(--mute);margin-top:2px}
 .prod-meta b{font-family:var(--font-mono);color:var(--ink);font-weight:600}
-.badge{
-  font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-  padding:4px 9px;border-radius:999px;white-space:nowrap;
-}
+.badge{font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;white-space:nowrap}
 .badge.critical{background:#F7E3DD;color:var(--clay)}
 .badge.watch{background:#F8EDD2;color:var(--amber-deep)}
 .badge.good{background:var(--mint-soft);color:var(--emerald)}
 .badge.idle{background:var(--cream-2);color:var(--mute)}
-
-/* forecast strip */
+.badge.role{background:var(--mint-soft);color:var(--pine-2)}
+.badge.role.staff{background:var(--cream-2);color:var(--mute)}
 .strip-wrap{margin-top:12px}
-.strip-label{
-  display:flex;justify-content:space-between;font-size:.6rem;color:var(--mute);
-  letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;
-}
+.strip-label{display:flex;justify-content:space-between;font-size:.6rem;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .strip-label .fut{color:var(--emerald)}
 .strip{width:100%;height:56px;display:block}
-.prod-foot{
-  display:flex;justify-content:space-between;align-items:center;margin-top:10px;
-  padding-top:10px;border-top:1px dashed var(--line);
-}
+.prod-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);gap:8px;flex-wrap:wrap}
 .runout{font-size:.74rem;color:var(--mute)}
 .runout b{font-family:var(--font-mono);font-weight:700}
 .runout.b-critical b{color:var(--clay)}
 .runout.b-watch b{color:var(--amber-deep)}
 .runout.b-good b{color:var(--emerald)}
 .mini-actions{display:flex;gap:6px}
-.mini-btn{
-  font-size:.7rem;font-weight:700;padding:7px 11px;border-radius:8px;
-  background:var(--cream-2);color:var(--ink);
-}
+.mini-btn{font-size:.7rem;font-weight:700;padding:7px 11px;border-radius:8px;background:var(--cream-2);color:var(--ink)}
 .mini-btn.restock{background:var(--mint-soft);color:var(--pine-2)}
+.mini-btn.edit{background:#E4EFE9;color:var(--pine-2)}
 .mini-btn.del{color:var(--clay);background:#F7E3DD}
 
-/* ---------- Explainability panel ---------- */
+/* explainability */
 details.explain{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
-details.explain summary{
-  list-style:none;cursor:pointer;font-size:.72rem;font-weight:700;color:var(--pine-2);
-  display:flex;align-items:center;gap:6px;user-select:none;
-}
+details.explain summary{list-style:none;cursor:pointer;font-size:.72rem;font-weight:700;color:var(--pine-2);display:flex;align-items:center;gap:6px;user-select:none}
 details.explain summary::-webkit-details-marker{display:none}
 details.explain summary::before{content:'▸';transition:.15s;font-size:.8rem}
 details.explain[open] summary::before{transform:rotate(90deg)}
@@ -161,151 +164,133 @@ details.explain[open] summary::before{transform:rotate(90deg)}
 .fact{background:var(--cream);border:1px solid var(--cream-2);border-radius:9px;padding:7px 9px}
 .fact b{display:block;font-family:var(--font-mono);font-size:.82rem;color:var(--ink)}
 .fact span{font-size:.6rem;letter-spacing:.05em;text-transform:uppercase}
-.formula{
-  margin-top:8px;background:var(--pine);color:#CFE9DD;border-radius:9px;padding:8px 10px;
-  font-family:var(--font-mono);font-size:.64rem;line-height:1.5;
-}
+.formula{margin-top:8px;background:var(--pine);color:#CFE9DD;border-radius:9px;padding:8px 10px;font-family:var(--font-mono);font-size:.64rem;line-height:1.5}
 
-/* ---------- Forms ---------- */
+/* forms */
 .field{margin-bottom:12px}
 .field label{display:block;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
-.field input,.field select{
-  width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;
-  font-size:.95rem;background:#fff;color:var(--ink);
-}
+.field input,.field select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:.95rem;background:#fff;color:var(--ink)}
 .field input:focus,.field select:focus{outline:2px solid var(--emerald);outline-offset:1px;border-color:var(--emerald)}
+.field .help{font-size:.66rem;color:var(--mute);margin-top:4px;line-height:1.4}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{
-  width:100%;padding:13px;border-radius:11px;font-size:.92rem;font-weight:700;
-  background:var(--pine);color:#fff;
-}
+.btn{width:100%;padding:13px;border-radius:11px;font-size:.92rem;font-weight:700;background:var(--pine);color:#fff}
 .btn.gold{background:var(--amber);color:#3A2B05}
 .btn.ghost{background:var(--cream-2);color:var(--ink)}
+.btn.danger{background:#F7E3DD;color:var(--clay)}
 .btn:active{transform:scale(.985)}
 
-/* ---------- Sell screen ---------- */
+/* sell */
 .sell-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sell-tile{
-  background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);
-  padding:14px 12px;text-align:left;box-shadow:var(--shadow);
-}
+.sell-tile{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 12px;text-align:left;box-shadow:var(--shadow)}
 .sell-tile:active{border-color:var(--amber);transform:scale(.98)}
 .sell-tile .nm{font-weight:700;font-size:.85rem}
 .sell-tile .st{font-size:.68rem;color:var(--mute);margin-top:3px;font-family:var(--font-mono)}
 .sell-tile .st.low{color:var(--clay);font-weight:600}
 
-/* qty sheet */
-.sheet-bg{
-  position:fixed;inset:0;background:rgba(10,74,57,.45);z-index:60;
-  display:none;align-items:flex-end;justify-content:center;
-}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(10,74,57,.45);z-index:60;display:none;align-items:flex-end;justify-content:center}
 .sheet-bg.open{display:flex}
-.sheet{
-  background:#fff;border-radius:18px 18px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 20px);
-  width:100%;max-width:680px;animation:up .22s ease;
-}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 20px);width:100%;max-width:720px;animation:up .22s ease;max-height:88vh;overflow-y:auto}
 @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 .sheet h3{font-size:1rem;margin-bottom:2px}
 .sheet .sub{font-size:.75rem;color:var(--mute);margin-bottom:14px}
 .qty-row{display:flex;align-items:center;gap:14px;justify-content:center;margin:14px 0 18px}
-.qty-btn{
-  width:52px;height:52px;border-radius:14px;background:var(--cream-2);
-  font-size:1.5rem;font-weight:700;color:var(--pine);
-}
+.qty-btn{width:52px;height:52px;border-radius:14px;background:var(--cream-2);font-size:1.5rem;font-weight:700;color:var(--pine)}
 .qty-val{font-family:var(--font-mono);font-size:2.2rem;font-weight:700;min-width:80px;text-align:center}
 
-/* ---------- Trends / accuracy ---------- */
-.chart-card svg{width:100%;display:block}
-.legend{display:flex;gap:14px;font-size:.68rem;color:var(--mute);margin-top:8px;flex-wrap:wrap}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.acc-hero{
-  background:linear-gradient(135deg,var(--pine),var(--pine-2));color:#fff;text-align:center;
-  border:none;padding:22px 16px;
-}
+/* accuracy hero */
+.acc-hero{background:linear-gradient(135deg,var(--pine),var(--pine-2));color:#fff;text-align:center;border:none;padding:22px 16px}
 .acc-hero .huge{font-family:var(--font-mono);font-size:2.6rem;font-weight:700;color:#8FE3C0}
 .acc-hero .lbl{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
 .acc-hero p{font-size:.72rem;opacity:.75;margin-top:8px;line-height:1.5}
 
-/* ---------- Toast ---------- */
-#toast{
-  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
-  background:var(--pine);color:#fff;padding:11px 18px;border-radius:999px;
-  font-size:.82rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:80;
-  box-shadow:0 8px 24px rgba(10,74,57,.35);white-space:nowrap;
-}
+/* admin tabs */
+.subtabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.subtab{padding:8px 14px;border-radius:99px;font-size:.74rem;font-weight:700;background:var(--cream-2);color:var(--mute);white-space:nowrap}
+.subtab.active{background:var(--pine);color:#fff}
+.subscreen{display:none}
+.subscreen.active{display:block}
+.user-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--cream-2)}
+.user-row:last-child{border-bottom:none}
+.user-row .av{width:36px;height:36px;border-radius:50%;flex:0 0 36px;background:var(--pine);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem}
+.user-row .info{flex:1;min-width:0}
+.user-row .info b{font-size:.85rem;display:block}
+.user-row .info span{font-size:.68rem;color:var(--mute);font-family:var(--font-mono)}
+.stat-line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--cream-2);font-size:.78rem}
+.stat-line:last-child{border-bottom:none}
+.stat-line b{font-family:var(--font-mono)}
+
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--pine);color:#fff;padding:11px 18px;border-radius:999px;font-size:.82rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:120;box-shadow:0 8px 24px rgba(10,74,57,.35);white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* ---------- Tab bar ---------- */
-nav{
-  position:fixed;bottom:0;left:0;right:0;z-index:50;
-  background:#fff;border-top:1px solid var(--line);
-  display:flex;padding-bottom:env(safe-area-inset-bottom,0px);
-}
-nav button{
-  flex:1;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
-  font-size:.62rem;font-weight:700;letter-spacing:.03em;color:var(--mute);
-}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.6rem;font-weight:700;color:var(--mute)}
 nav button.active{color:var(--pine)}
 nav button.active .ic{background:var(--amber)}
-nav .ic{
-  width:34px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
-  background:transparent;transition:.15s;
-}
-nav svg{width:18px;height:18px}
-@media (min-width:680px){.sell-grid{grid-template-columns:repeat(3,1fr)}}
+nav .ic{width:34px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:transparent;transition:.15s}
+nav svg{width:17px;height:17px}
+nav button.hide{display:none}
+@media (min-width:680px){.sell-grid{grid-template-columns:repeat(3,1fr)}.kpi-grid{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <div class="brand-mark">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <div class="login-box">
+    <div class="login-mark">
+      <svg width="26" height="26" viewBox="0 0 18 18" fill="none">
         <path d="M2 13 L6 8 L9.5 10.5 L15 3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M15 3.5 L15 7.5 M15 3.5 L11 3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
     </div>
-    <h1>StockSense
-      <span class="tag">Predictive inventory intelligence</span>
-    </h1>
+    <h1>StockSense</h1>
+    <div class="sub">Predictive inventory intelligence</div>
+    <div class="login-card">
+      <h2>Sign in</h2>
+      <div class="err" id="loginErr"></div>
+      <div class="field"><label for="luser">Username</label>
+        <input id="luser" autocomplete="off" placeholder="admin"></div>
+      <div class="field"><label for="lpass">Password</label>
+        <input id="lpass" type="password" autocomplete="off" placeholder="••••••"></div>
+      <button class="btn" onclick="doLogin()">Sign in</button>
+    </div>
+    <div class="hint">
+      Demo accounts —
+      Administrator: <b>admin</b> / <b>admin123</b><br>
+      Sales attendant: <b>staff</b> / <b>staff123</b>
+    </div>
   </div>
-  <div class="header-stats" id="headerStats"></div>
+</div>
+
+<!-- ================= APP ================= -->
+<header id="appHeader" style="display:none">
+  <div class="hrow">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M2 13 L6 8 L9.5 10.5 L15 3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15 3.5 L15 7.5 M15 3.5 L11 3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 id="shopName">StockSense<span class="tag">Predictive inventory intelligence</span></h1>
+    </div>
+    <div class="userchip">
+      <div class="who"><b id="whoName">—</b><span id="whoRole">—</span></div>
+      <div class="avatar" id="whoAv">?</div>
+      <button class="logout" onclick="doLogout()">Exit</button>
+    </div>
+  </div>
 </header>
 
-<main>
+<main id="appMain" style="display:none">
 
-  <!-- INSIGHTS -->
-  <section class="screen active" id="scr-insights">
-    <div id="insightsList"></div>
-  </section>
+  <!-- DASHBOARD -->
+  <section class="screen active" id="scr-dash"><div id="dashArea"></div></section>
 
-  <!-- PRODUCTS -->
-  <section class="screen" id="scr-products">
-    <h2 class="sec">Add product</h2>
-    <div class="card">
-      <div class="field"><label for="pName">Product name</label>
-        <input id="pName" placeholder="e.g. Peak Milk 400g"></div>
-      <div class="row2">
-        <div class="field"><label for="pStock">Current stock</label>
-          <input id="pStock" type="number" inputmode="numeric" min="0" placeholder="0"></div>
-        <div class="field"><label for="pUnit">Unit</label>
-          <select id="pUnit">
-            <option>pcs</option><option>tins</option><option>bags</option><option>cartons</option>
-            <option>litres</option><option>kg</option><option>packs</option><option>bottles</option>
-          </select></div>
-      </div>
-      <div class="row2">
-        <div class="field"><label for="pPrice">Selling price (₦)</label>
-          <input id="pPrice" type="number" inputmode="numeric" min="0" placeholder="0"></div>
-        <div class="field"><label for="pLead">Restock lead time (days)</label>
-          <input id="pLead" type="number" inputmode="numeric" min="0" value="3"></div>
-      </div>
-      <button class="btn" onclick="addProduct()">Add product</button>
-    </div>
-    <h2 class="sec">Your products</h2>
-    <div id="productList"></div>
-  </section>
+  <!-- PREDICTIONS -->
+  <section class="screen" id="scr-insights"><div id="insightsList"></div></section>
 
   <!-- SELL -->
   <section class="screen" id="scr-sell">
@@ -313,14 +298,82 @@ nav svg{width:18px;height:18px}
     <div class="sell-grid" id="sellGrid"></div>
   </section>
 
-  <!-- TRENDS -->
-  <section class="screen" id="scr-trends">
-    <div id="trendsArea"></div>
-  </section>
+  <!-- ACCURACY -->
+  <section class="screen" id="scr-trends"><div id="trendsArea"></div></section>
 
+  <!-- ADMIN -->
+  <section class="screen" id="scr-admin">
+    <div class="subtabs">
+      <button class="subtab active" onclick="goSub('users',this)">Staff accounts</button>
+      <button class="subtab" onclick="goSub('stock',this)">Products &amp; stock</button>
+      <button class="subtab" onclick="goSub('settings',this)">Settings</button>
+    </div>
+
+    <div class="subscreen active" id="sub-users">
+      <h2 class="sec">Add staff account</h2>
+      <div class="card">
+        <div class="field"><label for="uName">Full name</label><input id="uName" placeholder="e.g. Fatima Bello"></div>
+        <div class="row2">
+          <div class="field"><label for="uUser">Username</label><input id="uUser" autocomplete="off" placeholder="fatima"></div>
+          <div class="field"><label for="uRole">Role</label>
+            <select id="uRole"><option value="staff">Sales attendant</option><option value="admin">Administrator</option></select></div>
+        </div>
+        <div class="field"><label for="uPass">Password</label><input id="uPass" type="password" autocomplete="off" placeholder="At least 4 characters">
+          <div class="help">Attendants can record sales and view stock. Administrators can also manage products, staff and settings.</div></div>
+        <button class="btn" onclick="addUser()">Create account</button>
+      </div>
+      <h2 class="sec">All accounts</h2>
+      <div class="card" id="userList"></div>
+    </div>
+
+    <div class="subscreen" id="sub-stock">
+      <h2 class="sec">Add product</h2>
+      <div class="card">
+        <div class="field"><label for="pName">Product name</label><input id="pName" placeholder="e.g. Peak Milk 400g"></div>
+        <div class="row2">
+          <div class="field"><label for="pStock">Current stock</label><input id="pStock" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+          <div class="field"><label for="pUnit">Unit</label>
+            <select id="pUnit"><option>pcs</option><option>tins</option><option>bags</option><option>cartons</option><option>litres</option><option>kg</option><option>packs</option><option>bottles</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="pPrice">Selling price (₦)</label><input id="pPrice" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+          <div class="field"><label for="pLead">Restock lead time (days)</label><input id="pLead" type="number" inputmode="numeric" min="0" value="3"></div>
+        </div>
+        <button class="btn" onclick="addProduct()">Add product</button>
+      </div>
+      <h2 class="sec">Manage products</h2>
+      <div id="adminProducts"></div>
+    </div>
+
+    <div class="subscreen" id="sub-settings">
+      <h2 class="sec">Shop details</h2>
+      <div class="card">
+        <div class="field"><label for="sShop">Shop name</label><input id="sShop" placeholder="StockSense"></div>
+        <div class="field"><label for="sOwner">Owner / manager</label><input id="sOwner" placeholder="Manager name"></div>
+      </div>
+      <h2 class="sec">Prediction settings</h2>
+      <div class="card">
+        <div class="row2">
+          <div class="field"><label for="sWarn">Low-stock warning (days)</label><input id="sWarn" type="number" min="1" max="30" value="4"></div>
+          <div class="field"><label for="sBuffer">Safety buffer (%)</label><input id="sBuffer" type="number" min="0" max="100" value="30"></div>
+        </div>
+        <div class="field"><label for="sCover">Reorder cover (days)</label><input id="sCover" type="number" min="1" max="60" value="7">
+          <div class="help">How many days of demand a reorder should cover, on top of the supplier's lead time.</div></div>
+        <button class="btn" onclick="saveSettings()">Save settings</button>
+      </div>
+      <h2 class="sec">System</h2>
+      <div class="card">
+        <div id="sysStats"></div>
+      </div>
+      <div class="card">
+        <button class="btn ghost" onclick="loadDemo()">Load demo shop data</button>
+        <div style="height:8px"></div>
+        <button class="btn danger" onclick="clearSales()">Clear all sales history</button>
+      </div>
+    </div>
+  </section>
 </main>
 
-<!-- Quantity sheet -->
 <div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeSheet()">
   <div class="sheet">
     <h3 id="sheetTitle">Sell</h3>
@@ -336,47 +389,107 @@ nav svg{width:18px;height:18px}
 
 <div id="toast"></div>
 
-<nav>
-  <button class="active" data-scr="insights" onclick="go('insights',this)">
-    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M18 6h3v3"/></svg></span>Insights</button>
-  <button data-scr="products" onclick="go('products',this)">
-    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span>Products</button>
+<nav id="appNav" style="display:none">
+  <button class="active" data-scr="dash" onclick="go('dash',this)">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Dashboard</button>
+  <button data-scr="insights" onclick="go('insights',this)">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M18 6h3v3"/></svg></span>Predict</button>
   <button data-scr="sell" onclick="go('sell',this)">
     <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.7 12.4a1.5 1.5 0 0 0 1.5 1.1h8.9a1.5 1.5 0 0 0 1.4-1.1L21.5 8H6"/></svg></span>Sell</button>
   <button data-scr="trends" onclick="go('trends',this)">
     <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>Accuracy</button>
+  <button data-scr="admin" id="navAdmin" onclick="go('admin',this)">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Admin</button>
 </nav>
 
 <script>
 /* =========================================================
-   StockSense v2 — data layer
+   StockSense v3 — data layer
 ========================================================= */
-const KEY='stocksense_v2';
+const KEY='stocksense_v3';
 const DAY=86400000;
-let state=load();
+const DOWN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let state=load(),session=null,cur='dash';
 
+function defaults(){
+  return {
+    products:[],sales:[],log:[],
+    users:[
+      {id:'u_admin',name:'System Administrator',username:'admin',pass:'admin123',role:'admin',created:Date.now()},
+      {id:'u_staff',name:'Sales Attendant',username:'staff',pass:'staff123',role:'staff',created:Date.now()}
+    ],
+    settings:{shop:'StockSense',owner:'',warnDays:4,buffer:30,cover:7}
+  };
+}
 function load(){
-  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.products)return d;}catch(e){}
-  return {products:[],sales:[]};
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.products&&d.users)return Object.assign(defaults(),d);}catch(e){}
+  return defaults();
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
 function uid(){return Math.random().toString(36).slice(2,9);}
 function today0(){const d=new Date();d.setHours(0,0,0,0);return d.getTime();}
 function fmtN(n){return '₦'+Math.round(n).toLocaleString('en-NG');}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-const DOWN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function initials(n){return n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();}
+function ago(t){
+  const s=Math.floor((Date.now()-t)/1000);
+  if(s<60)return 'just now';
+  if(s<3600)return Math.floor(s/60)+'m ago';
+  if(s<86400)return Math.floor(s/3600)+'h ago';
+  const d=Math.floor(s/86400);
+  return d===1?'yesterday':d+'d ago';
+}
+function logAct(kind,text){
+  state.log.unshift({id:uid(),kind,text,user:session?session.name:'System',t:Date.now()});
+  if(state.log.length>200)state.log.length=200;
+}
 
 /* =========================================================
-   PREDICTION ENGINE
-   Three forecasting methods compete per product:
-     A. Weighted-recent (exponentially weighted mean)
-     B. Simple moving average (7-day)
-     C. Exponential smoothing (SES, alpha = 0.3)
-   Each is backtested on the last 7 days (walk-forward
-   validation): forecast day-by-day using only earlier data,
-   compare to actual sales, score with WAPE-based accuracy
-   (100 × (1 − Σ|error| / Σactual)) plus MAPE for reference.
-   The most accurate method wins and drives the live forecast.
+   AUTHENTICATION & ROLES
+========================================================= */
+function doLogin(){
+  const u=document.getElementById('luser').value.trim().toLowerCase();
+  const p=document.getElementById('lpass').value;
+  const err=document.getElementById('loginErr');
+  const found=state.users.find(x=>x.username.toLowerCase()===u);
+  if(!found||found.pass!==p){
+    err.textContent='Username or password is incorrect. Try again.';
+    err.classList.add('show');return;
+  }
+  err.classList.remove('show');
+  session=found;
+  logAct('auth',`<b>${esc(found.name)}</b> signed in`);save();
+  document.getElementById('lpass').value='';
+  document.getElementById('login').classList.add('hidden');
+  document.body.classList.add('app');
+  ['appHeader','appMain','appNav'].forEach(id=>document.getElementById(id).style.display='');
+  applyRole();go('dash',document.querySelector('[data-scr=dash]'));
+  render();toast(`Welcome, ${found.name.split(' ')[0]}`);
+}
+function doLogout(){
+  logAct('auth',`<b>${esc(session.name)}</b> signed out`);save();
+  session=null;
+  document.body.classList.remove('app');
+  ['appHeader','appMain','appNav'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('login').classList.remove('hidden');
+  document.getElementById('luser').value='';document.getElementById('lpass').value='';
+}
+function isAdmin(){return session&&session.role==='admin';}
+function applyRole(){
+  document.getElementById('whoName').textContent=session.name.split(' ')[0];
+  document.getElementById('whoRole').textContent=session.role==='admin'?'Administrator':'Attendant';
+  document.getElementById('whoAv').textContent=initials(session.name);
+  document.getElementById('navAdmin').classList.toggle('hide',!isAdmin());
+  document.getElementById('shopName').innerHTML=
+    `${esc(state.settings.shop||'StockSense')}<span class="tag">Predictive inventory intelligence</span>`;
+}
+function requireAdmin(){
+  if(!isAdmin()){toast('Administrator access required');return false;}
+  return true;
+}
+
+/* =========================================================
+   PREDICTION ENGINE (3 competing methods + backtesting)
 ========================================================= */
 function dailySeries(pid,days){
   const start=today0()-(days-1)*DAY;
@@ -386,39 +499,23 @@ function dailySeries(pid,days){
     const i=Math.floor((s.t-start)/DAY);
     if(i>=0&&i<days)arr[i]+=s.q;
   }
-  return arr; // index 0 = oldest, last = today
+  return arr;
 }
-
-/* --- the three rate estimators --- */
-function rateWeighted(arr){
-  let w=0,v=0;const a=0.14;
+function rateWeighted(arr){let w=0,v=0;const a=0.14;
   for(let i=0;i<arr.length;i++){const wt=Math.exp(-a*(arr.length-1-i));w+=wt;v+=arr[i]*wt;}
-  return w?v/w:0;
-}
-function rateSMA(arr){
-  const s=arr.slice(-7);
-  return s.length?s.reduce((x,y)=>x+y,0)/s.length:0;
-}
-function rateSES(arr){
-  if(!arr.length)return 0;
-  let l=arr[0];const a=0.3;
-  for(let i=1;i<arr.length;i++)l=a*arr[i]+(1-a)*l;
-  return l;
-}
+  return w?v/w:0;}
+function rateSMA(arr){const s=arr.slice(-7);return s.length?s.reduce((x,y)=>x+y,0)/s.length:0;}
+function rateSES(arr){if(!arr.length)return 0;let l=arr[0];const a=0.3;
+  for(let i=1;i<arr.length;i++)l=a*arr[i]+(1-a)*l;return l;}
 const METHODS=[
   {key:'weighted',name:'Weighted recent',fn:rateWeighted,desc:'Recent days count more'},
   {key:'sma',name:'Moving average (7d)',fn:rateSMA,desc:'Plain 7-day average'},
   {key:'ses',name:'Exp. smoothing',fn:rateSES,desc:'Classic SES, α = 0.3'},
 ];
-
-/* --- day-of-week factors from a given history slice --- */
 function dowFactors(arr,endTs){
   const startTs=endTs-(arr.length-1)*DAY;
   const sum=new Array(7).fill(0),cnt=new Array(7).fill(0);
-  for(let i=0;i<arr.length;i++){
-    const d=new Date(startTs+i*DAY).getDay();
-    sum[d]+=arr[i];cnt[d]++;
-  }
+  for(let i=0;i<arr.length;i++){const d=new Date(startTs+i*DAY).getDay();sum[d]+=arr[i];cnt[d]++;}
   const overall=arr.reduce((a,b)=>a+b,0)/arr.length;
   return sum.map((s,d)=>{
     if(overall<=0)return 1;
@@ -426,60 +523,46 @@ function dowFactors(arr,endTs){
     return Math.min(2.2,Math.max(0.35,(avg/overall)||1));
   });
 }
-
-/* --- walk-forward backtest over the last `hold` days --- */
 function backtest(hist,hold=7){
   const n=hist.length;
   const res=METHODS.map(m=>({key:m.key,name:m.name,desc:m.desc,absErr:0,pctErr:0,pts:0}));
   let actSum=0;
   for(let h=hold;h>=1;h--){
-    const idx=n-h;                    // day being predicted
-    const train=hist.slice(0,idx);
-    if(train.reduce((a,b)=>a+b,0)<3)continue; // not enough signal yet
+    const idx=n-h,train=hist.slice(0,idx);
+    if(train.reduce((a,b)=>a+b,0)<3)continue;
     const dayTs=today0()-(h-1)*DAY;
     const dF=dowFactors(train,dayTs-DAY);
-    const actual=hist[idx];
-    actSum+=actual;
+    const actual=hist[idx];actSum+=actual;
     for(let m=0;m<METHODS.length;m++){
       const pred=Math.max(0,METHODS[m].fn(train)*dF[new Date(dayTs).getDay()]);
       const err=Math.abs(pred-actual);
-      res[m].absErr+=err;
-      res[m].pctErr+=err/Math.max(actual,1);   // MAPE term (floor 1 to survive zero-sale days)
-      res[m].pts++;
+      res[m].absErr+=err;res[m].pctErr+=err/Math.max(actual,1);res[m].pts++;
     }
   }
   for(const r of res){
-    r.accuracy = (r.pts&&actSum>0)? Math.max(0,Math.round(100*(1-r.absErr/actSum))) : null;
-    r.mape = r.pts? Math.round(100*r.pctErr/r.pts) : null;
+    r.accuracy=(r.pts&&actSum>0)?Math.max(0,Math.round(100*(1-r.absErr/actSum))):null;
+    r.mape=r.pts?Math.round(100*r.pctErr/r.pts):null;
   }
   return {results:res,actSum};
 }
-
-/* --- full per-product analysis --- */
 function analyze(p){
+  const S=state.settings;
   const hist=dailySeries(p.id,28);
   const totalSold=hist.reduce((a,b)=>a+b,0);
-
-  // method contest
   const bt=backtest(hist,7);
   let best=bt.results[0];
   for(const r of bt.results)if(r.accuracy!==null&&(best.accuracy===null||r.accuracy>best.accuracy))best=r;
-  const bestFn=METHODS.find(m=>m.key===best.key).fn;
-  let rate=bestFn(hist);
+  const rate=METHODS.find(m=>m.key===best.key).fn(hist);
 
-  // trend
   const last7=hist.slice(-7).reduce((a,b)=>a+b,0)/7;
   const prev7=hist.slice(-14,-7).reduce((a,b)=>a+b,0)/7;
   let trend=0;
-  if(prev7>0.05)trend=(last7-prev7)/prev7;
-  else if(last7>0.05)trend=1;
+  if(prev7>0.05)trend=(last7-prev7)/prev7; else if(last7>0.05)trend=1;
 
-  // day-of-week
   const dowF=dowFactors(hist,today0());
   const busiest=dowF.indexOf(Math.max(...dowF));
 
-  // 14-day forecast + stockout simulation
-  const forecast=[];let stock=p.stock;let daysLeft=null;
+  const forecast=[];let stock=p.stock,daysLeft=null;
   const tGain=Math.min(0.5,Math.max(-0.4,trend))/14;
   for(let d=1;d<=14;d++){
     const date=new Date(today0()+d*DAY);
@@ -487,333 +570,366 @@ function analyze(p){
     forecast.push(f);
     if(daysLeft===null){stock-=f;if(stock<=0)daysLeft=d;}
   }
-  if(daysLeft===null&&rate>0.05){
-    daysLeft=Math.round(p.stock/Math.max(rate,0.05));
-    if(daysLeft>60)daysLeft=61;
-  }
+  if(daysLeft===null&&rate>0.05){daysLeft=Math.round(p.stock/Math.max(rate,0.05));if(daysLeft>60)daysLeft=61;}
 
   const lead=p.lead||3;
-  const reorderQty=Math.max(0,Math.ceil(rate*(lead+7)*1.3-p.stock));
+  const reorderQty=Math.max(0,Math.ceil(rate*(lead+S.cover)*(1+S.buffer/100)-p.stock));
 
   let status='idle';
   if(rate<=0.05&&totalSold===0)status='idle';
   else if(daysLeft!==null&&daysLeft<=lead)status='critical';
-  else if(daysLeft!==null&&daysLeft<=lead+4)status='watch';
+  else if(daysLeft!==null&&daysLeft<=lead+S.warnDays)status='watch';
   else status='good';
 
   return {hist,rate,trend,dowF,busiest,forecast,daysLeft,reorderQty,status,totalSold,last7,
           methods:bt.results,best,actSum:bt.actSum};
 }
-
-/* --- system-wide accuracy (weighted across products) --- */
-function systemAccuracy(analyzed){
+function systemAccuracy(an){
   let err=0,act=0;
-  for(const {a} of analyzed){
-    if(a.best.accuracy===null)continue;
-    err+=a.best.absErr;act+=a.actSum;
-  }
-  return act>0? Math.max(0,Math.round(100*(1-err/act))) : null;
+  for(const {a} of an){if(a.best.accuracy===null)continue;err+=a.best.absErr;act+=a.actSum;}
+  return act>0?Math.max(0,Math.round(100*(1-err/act))):null;
 }
 
 /* =========================================================
-   Insights feed
+   Insights
 ========================================================= */
 function buildInsights(){
   const items=[];
   const analyzed=state.products.map(p=>({p,a:analyze(p)}));
-
   for(const {p,a} of analyzed){
-    if(a.status==='critical'&&a.daysLeft!==null){
+    if(a.status==='critical'&&a.daysLeft!==null)
       items.push({rank:0,cls:'critical',icon:'⚠',title:`${p.name} — reorder now`,
-        body:`At the current pace it runs out in <b>${a.daysLeft} day${a.daysLeft>1?'s':''}</b>, but restocking takes <b>${p.lead||3} days</b>. Suggested order: <b>${a.reorderQty} ${p.unit}</b>.`});
-    }else if(a.status==='watch'&&a.daysLeft!==null){
+        body:`Runs out in <b>${a.daysLeft} day${a.daysLeft>1?'s':''}</b>, but restocking takes <b>${p.lead||3} days</b>. Suggested order: <b>${a.reorderQty} ${p.unit}</b>.`});
+    else if(a.status==='watch'&&a.daysLeft!==null)
       items.push({rank:1,cls:'watch',icon:'⏳',title:`${p.name} — running low soon`,
-        body:`Predicted stockout in <b>${a.daysLeft} days</b>. Plan an order of about <b>${a.reorderQty} ${p.unit}</b> this week.`});
-    }
-    if(a.trend>0.25&&a.last7>=0.3){
+        body:`Predicted stockout in <b>${a.daysLeft} days</b>. Plan an order of about <b>${a.reorderQty} ${p.unit}</b>.`});
+    if(a.trend>0.25&&a.last7>=0.3)
       items.push({rank:2,cls:'info',icon:'📈',title:`Demand rising for ${p.name}`,
-        body:`Sales are up <b>${Math.round(a.trend*100)}%</b> vs the previous week — customers want more of this. Consider stocking extra.`});
-    }
-    if(a.trend<-0.3&&a.totalSold>3){
+        body:`Sales up <b>${Math.round(a.trend*100)}%</b> vs the previous week — consider stocking extra.`});
+    if(a.trend<-0.3&&a.totalSold>3)
       items.push({rank:3,cls:'info',icon:'📉',title:`${p.name} slowing down`,
         body:`Sales dropped <b>${Math.round(-a.trend*100)}%</b> vs last week. Hold off on big restocks.`});
-    }
-    if(a.totalSold===0&&p.stock>0&&state.sales.length>5){
+    if(a.totalSold===0&&p.stock>0&&state.sales.length>5)
       items.push({rank:4,cls:'watch',icon:'🪙',title:`${p.name} isn't moving`,
-        body:`No sales recorded in 28 days while <b>${p.stock} ${p.unit}</b> sit on the shelf. Money is tied up here — consider a promo.`});
-    }
+        body:`No sales in 28 days while <b>${p.stock} ${p.unit}</b> sit on the shelf. Consider a promo.`});
   }
-
   const sysAcc=systemAccuracy(analyzed);
-  if(sysAcc!==null){
-    items.push({rank:5,cls:'good',icon:'🎯',title:`Forecasts are ${sysAcc}% accurate`,
-      body:`Measured by backtesting the last 7 days: the system predicted each day using only earlier data, then compared with what actually sold. Details in the <b>Accuracy</b> tab.`});
-  }
-
+  if(sysAcc!==null)items.push({rank:5,cls:'good',icon:'🎯',title:`Forecasts are ${sysAcc}% accurate`,
+    body:`Measured by backtesting the last 7 days against actual sales. Full breakdown in the Accuracy tab.`});
   const dowTot=new Array(7).fill(0);
-  for(const s of state.sales){dowTot[new Date(s.t).getDay()]+=s.q;}
+  for(const s of state.sales)dowTot[new Date(s.t).getDay()]+=s.q;
   const total=dowTot.reduce((a,b)=>a+b,0);
-  if(total>10){
-    const bd=dowTot.indexOf(Math.max(...dowTot));
+  if(total>10){const bd=dowTot.indexOf(Math.max(...dowTot));
     items.push({rank:6,cls:'good',icon:'🛒',title:`${DOWN[bd]} is your busiest day`,
-      body:`<b>${Math.round(dowTot[bd]/total*100)}%</b> of weekly sales happen on ${DOWN[bd]}s — stock up the evening before.`});
-  }
-
-  const weekAgo=today0()-6*DAY;
-  const rev={};
-  for(const s of state.sales){if(s.t>=weekAgo){rev[s.p]=(rev[s.p]||0)+s.q;}}
+      body:`<b>${Math.round(dowTot[bd]/total*100)}%</b> of sales happen on ${DOWN[bd]}s — stock up the evening before.`});}
+  const weekAgo=today0()-6*DAY,rev={};
+  for(const s of state.sales)if(s.t>=weekAgo)rev[s.p]=(rev[s.p]||0)+s.q;
   const topId=Object.keys(rev).sort((a,b)=>rev[b]-rev[a])[0];
-  if(topId){
-    const tp=state.products.find(x=>x.id===topId);
+  if(topId){const tp=state.products.find(x=>x.id===topId);
     if(tp)items.push({rank:7,cls:'good',icon:'⭐',title:`Best seller this week: ${tp.name}`,
-      body:`<b>${rev[topId]} ${tp.unit}</b> sold in the last 7 days — about <b>${fmtN(rev[topId]*tp.price)}</b> in revenue.`});
-  }
-
+      body:`<b>${rev[topId]} ${tp.unit}</b> sold — about <b>${fmtN(rev[topId]*tp.price)}</b> in revenue.`});}
   items.sort((a,b)=>a.rank-b.rank);
   return {items,analyzed,sysAcc};
 }
+let _cache=null,_cacheAt=0;
+function cache(){if(!_cache||Date.now()-_cacheAt>400){_cache=buildInsights();_cacheAt=Date.now();}return _cache;}
+function invalidate(){_cache=null;}
 
 /* =========================================================
-   Forecast strip (SVG)
+   SVG helpers
 ========================================================= */
 function stripSVG(a){
-  const past=a.hist.slice(-14),fut=a.forecast;
-  const all=[...past,...fut];
-  const max=Math.max(1,...all);
-  const W=300,H=56,n=all.length,gap=2;
-  const bw=(W-(n-1)*gap)/n;
+  const past=a.hist.slice(-14),all=[...past,...a.forecast];
+  const max=Math.max(1,...all),W=300,H=56,n=all.length,gap=2,bw=(W-(n-1)*gap)/n;
   let bars='';
   all.forEach((v,i)=>{
-    const h=Math.max(1.5,(v/max)*(H-14));
-    const x=i*(bw+gap),y=H-10-h;
-    if(i<past.length){
-      bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="#0A4A39" opacity="${0.45+0.55*(i/past.length)}"/>`;
-    }else{
-      bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="none" stroke="#4FA98A" stroke-width="1.4" stroke-dasharray="3 2"/>`;
-    }
+    const h=Math.max(1.5,(v/max)*(H-14)),x=i*(bw+gap),y=H-10-h;
+    bars+= i<past.length
+      ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="#0A4A39" opacity="${0.45+0.55*(i/past.length)}"/>`
+      : `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="none" stroke="#4FA98A" stroke-width="1.4" stroke-dasharray="3 2"/>`;
   });
   const dx=past.length*(bw+gap)-gap/2;
   bars+=`<line x1="${dx}" y1="2" x2="${dx}" y2="${H-8}" stroke="#DFA124" stroke-width="1.6" stroke-dasharray="2 3"/>`;
   if(a.daysLeft!==null&&a.daysLeft<=14){
     const fx=(past.length+a.daysLeft-1)*(bw+gap)+bw/2;
-    bars+=`<circle cx="${fx.toFixed(1)}" cy="${H-4}" r="3.4" fill="#C0503A"/>`;
-  }
+    bars+=`<circle cx="${fx.toFixed(1)}" cy="${H-4}" r="3.4" fill="#C0503A"/>`;}
   return `<svg class="strip" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${bars}</svg>`;
 }
-
-/* =========================================================
-   Explainability panel
-========================================================= */
 function explainHTML(p,a){
-  if(a.best.accuracy===null){
-    return `<details class="explain"><summary>How is this predicted?</summary>
-      <div class="explain-body">Not enough sales history yet. After about a week of recorded sales, StockSense backtests three forecasting methods on your data, measures each one's accuracy, and uses the winner. The full working will appear here.</div></details>`;
-  }
-  const rows=a.methods.map(m=>`
-    <tr class="${m.key===a.best.key?'best':''}">
-      <td style="width:48%"><span class="mname">${m.name}</span>
-        <div style="font-size:.62rem">${m.desc}</div></td>
-      <td><div class="acc-bar"><i style="width:${m.accuracy??0}%"></i></div></td>
-      <td class="acc-num">${m.accuracy===null?'—':m.accuracy+'%'}</td>
-    </tr>`).join('');
-  const trendTxt=a.trend>0.05?`▲ +${Math.round(a.trend*100)}%`:a.trend<-0.05?`▼ ${Math.round(a.trend*100)}%`:'— steady';
-  return `<details class="explain"><summary>How is this predicted?</summary>
-    <div class="explain-body">
-      Three forecasting methods were backtested on the last 7 days of <b>${esc(p.name)}</b> sales — each predicted every day using only earlier data, then was scored against what actually sold:
-      <table class="method-table">${rows}</table>
-      <div class="fact-grid">
-        <div class="fact"><b>${a.rate.toFixed(2)} ${esc(p.unit)}/day</b><span>Base demand rate</span></div>
-        <div class="fact"><b>${trendTxt}</b><span>Trend vs last week</span></div>
-        <div class="fact"><b>${DOWN[a.busiest]}</b><span>Busiest day (×${a.dowF[a.busiest].toFixed(1)})</span></div>
-        <div class="fact"><b>${a.methods.find(m=>m.key===a.best.key).mape??'—'}%</b><span>MAPE (avg error)</span></div>
-      </div>
-      <div class="formula">forecast(day) = rate × trend adjustment × day-of-week factor<br>→ simulated 14 days ahead until stock reaches 0</div>
-    </div></details>`;
+  if(a.best.accuracy===null)
+    return `<details class="explain"><summary>How is this predicted?</summary><div class="explain-body">
+      Not enough sales history yet. After about a week of recorded sales, StockSense backtests three forecasting methods, measures each one's accuracy and uses the winner. The full working appears here.</div></details>`;
+  const rows=a.methods.map(m=>`<tr class="${m.key===a.best.key?'best':''}">
+    <td style="width:48%"><span class="mname">${m.name}</span><div style="font-size:.62rem">${m.desc}</div></td>
+    <td><div class="acc-bar"><i style="width:${m.accuracy??0}%"></i></div></td>
+    <td class="acc-num">${m.accuracy===null?'—':m.accuracy+'%'}</td></tr>`).join('');
+  const t=a.trend>0.05?`▲ +${Math.round(a.trend*100)}%`:a.trend<-0.05?`▼ ${Math.round(a.trend*100)}%`:'— steady';
+  return `<details class="explain"><summary>How is this predicted?</summary><div class="explain-body">
+    Three forecasting methods were backtested on the last 7 days of <b>${esc(p.name)}</b> sales — each predicted every day using only earlier data, then was scored against actual sales:
+    <table class="method-table">${rows}</table>
+    <div class="fact-grid">
+      <div class="fact"><b>${a.rate.toFixed(2)} ${esc(p.unit)}/day</b><span>Base demand rate</span></div>
+      <div class="fact"><b>${t}</b><span>Trend vs last week</span></div>
+      <div class="fact"><b>${DOWN[a.busiest]}</b><span>Busiest day (×${a.dowF[a.busiest].toFixed(1)})</span></div>
+      <div class="fact"><b>${a.methods.find(m=>m.key===a.best.key).mape??'—'}%</b><span>MAPE (avg error)</span></div>
+    </div>
+    <div class="formula">forecast(day) = rate × trend adjustment × day-of-week factor<br>→ simulated 14 days ahead until stock reaches 0</div>
+  </div></details>`;
 }
 
 /* =========================================================
-   Rendering
+   RENDER — Dashboard
 ========================================================= */
-let _cache=null,_cacheAt=0;
-function cache(){
-  if(!_cache||Date.now()-_cacheAt>400){_cache=buildInsights();_cacheAt=Date.now();}
-  return _cache;
+function render(){
+  if(!session)return;
+  applyRole();renderDash();renderInsights();renderSell();renderTrends();
+  if(isAdmin()){renderUsers();renderAdminProducts();renderSettings();}
 }
-function invalidate(){_cache=null;}
-function render(){renderHeader();renderInsights();renderProducts();renderSell();renderTrends();}
 
-function renderHeader(){
+function renderDash(){
+  const el=document.getElementById('dashArea');
   const {analyzed,sysAcc}=cache();
+  if(!state.products.length){
+    el.innerHTML=`<div class="card empty"><div class="big">🔮</div>
+      <p><b>Welcome to StockSense.</b><br>The dashboard fills up once products and sales exist.
+      ${isAdmin()?'Add products in the Admin tab, or load demo data to see everything working.':'Ask your administrator to add products.'}</p>
+      ${isAdmin()?'<button class="btn gold" onclick="loadDemo()">Load demo shop data</button>':''}</div>`;
+    return;
+  }
+  // KPIs
+  const stockValue=state.products.reduce((s,p)=>s+p.stock*p.price,0);
+  const t0=today0(),weekAgo=t0-6*DAY,prevWeek=t0-13*DAY;
+  let todayRev=0,weekRev=0,prevRev=0,todayUnits=0;
+  for(const s of state.sales){
+    const p=state.products.find(x=>x.id===s.p);if(!p)continue;
+    const v=s.q*p.price;
+    if(s.t>=t0){todayRev+=v;todayUnits+=s.q;}
+    if(s.t>=weekAgo)weekRev+=v; else if(s.t>=prevWeek)prevRev+=v;
+  }
+  const growth=prevRev>0?Math.round((weekRev-prevRev)/prevRev*100):null;
   const crit=analyzed.filter(x=>x.a.status==='critical').length;
   const watch=analyzed.filter(x=>x.a.status==='watch').length;
-  document.getElementById('headerStats').innerHTML=`
-    <div class="hstat"><b>${state.products.length}</b><span>Products</span></div>
-    <div class="hstat ${crit?'bad':''}"><b>${crit}</b><span>Reorder now</span></div>
-    <div class="hstat ${watch?'warn':''}"><b>${watch}</b><span>Low soon</span></div>
-    <div class="hstat acc"><b>${sysAcc===null?'—':sysAcc+'%'}</b><span>Accuracy</span></div>`;
+
+  const kpis=`<div class="kpi-grid">
+    <div class="kpi k-green"><div class="k-top"><div class="k-ic">₦</div><div class="k-lab">Today's sales</div></div>
+      <div class="k-val">${fmtN(todayRev)}</div><div class="k-sub">${todayUnits} items sold today</div></div>
+    <div class="kpi k-ink"><div class="k-top"><div class="k-ic">📦</div><div class="k-lab">Stock value</div></div>
+      <div class="k-val">${fmtN(stockValue)}</div><div class="k-sub">${state.products.length} products on shelf</div></div>
+    <div class="kpi ${crit?'k-clay':'k-green'}"><div class="k-top"><div class="k-ic">⚠</div><div class="k-lab">Reorder alerts</div></div>
+      <div class="k-val">${crit}</div><div class="k-sub">${watch} more running low</div></div>
+    <div class="kpi k-amber"><div class="k-top"><div class="k-ic">🎯</div><div class="k-lab">Forecast accuracy</div></div>
+      <div class="k-val">${sysAcc===null?'—':sysAcc+'%'}</div>
+      <div class="k-sub">7-day sales ${fmtN(weekRev)}${growth!==null?` <span class="${growth>=0?'k-up':'k-down'}">${growth>=0?'▲':'▼'} ${Math.abs(growth)}%</span>`:''}</div></div>
+  </div>`;
+
+  // 14-day revenue chart
+  const days=14,start=t0-(days-1)*DAY,revArr=new Array(days).fill(0);
+  for(const s of state.sales){
+    const i=Math.floor((s.t-start)/DAY);
+    if(i>=0&&i<days){const p=state.products.find(x=>x.id===s.p);if(p)revArr[i]+=s.q*p.price;}
+  }
+  const maxR=Math.max(1,...revArr),W=320,H=120;
+  const pts=revArr.map((v,i)=>`${(i/(days-1)*(W-20)+10).toFixed(1)},${(H-18-(v/maxR)*(H-34)).toFixed(1)}`);
+  const line=`<svg viewBox="0 0 ${W} ${H}">
+    <line x1="10" y1="${H-18}" x2="${W-10}" y2="${H-18}" stroke="#F1EADA" stroke-width="1"/>
+    <polygon points="10,${H-18} ${pts.join(' ')} ${W-10},${H-18}" fill="#0A4A39" opacity="0.08"/>
+    <polyline points="${pts.join(' ')}" fill="none" stroke="#0A4A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map(p=>`<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="2.3" fill="#DFA124"/>`).join('')}
+    <text x="10" y="${H-6}" font-size="8.5" fill="#6E7A72" font-family="Sora">14 days ago</text>
+    <text x="${W-10}" y="${H-6}" font-size="8.5" fill="#6E7A72" font-family="Sora" text-anchor="end">Today</text>
+  </svg>`;
+
+  // top products (7d revenue)
+  const rev7={};
+  for(const s of state.sales)if(s.t>=weekAgo){const p=state.products.find(x=>x.id===s.p);if(p)rev7[s.p]=(rev7[s.p]||0)+s.q*p.price;}
+  const ranked=Object.entries(rev7).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const vmax=ranked.length?ranked[0][1]:1;
+  const top=ranked.map(([id,v])=>{
+    const p=state.products.find(x=>x.id===id);if(!p)return '';
+    return `<div style="margin-bottom:9px">
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:3px">
+        <b>${esc(p.name)}</b><span style="font-family:var(--font-mono);color:var(--mute)">${fmtN(v)}</span></div>
+      <div class="acc-bar"><i style="width:${(v/vmax*100).toFixed(0)}%"></i></div></div>`;
+  }).join('')||'<p style="font-size:.78rem;color:var(--mute)">No sales this week yet.</p>';
+
+  // reorder summary
+  const needs=analyzed.filter(x=>x.a.status==='critical'||x.a.status==='watch')
+    .sort((x,y)=>(x.a.daysLeft??99)-(y.a.daysLeft??99));
+  const reorder=needs.length?needs.map(({p,a})=>`
+    <div class="stat-line"><span><b style="font-family:var(--font-display)">${esc(p.name)}</b>
+      <span style="color:var(--mute);font-size:.7rem"> · ${p.stock} ${esc(p.unit)} left</span></span>
+      <span><span style="color:${a.status==='critical'?'var(--clay)':'var(--amber-deep)'}">${a.daysLeft}d</span>
+      &nbsp;→&nbsp;<b>${a.reorderQty} ${esc(p.unit)}</b></span></div>`).join('')
+    : '<p style="font-size:.78rem;color:var(--mute)">Nothing needs reordering. Stock levels are healthy.</p>';
+
+  // activity log
+  const logs=state.log.slice(0,8).map(l=>`
+    <div class="log-item"><div class="log-ic ${l.kind}">${{sale:'🛒',stock:'📦',admin:'⚙',auth:'🔑'}[l.kind]||'•'}</div>
+    <div class="log-txt">${l.text}<div class="log-meta">${esc(l.user)} · ${ago(l.t)}</div></div></div>`).join('')
+    || '<p style="font-size:.78rem;color:var(--mute)">No activity recorded yet.</p>';
+
+  el.innerHTML=`
+    <h2 class="sec">Overview</h2>${kpis}
+    <h2 class="sec">Revenue — last 14 days</h2>
+    <div class="card chart-card">${line}<div class="legend"><span><i style="background:#0A4A39"></i>Daily revenue</span><span><i style="background:#DFA124"></i>Day marker</span></div></div>
+    <h2 class="sec">Reorder summary</h2><div class="card">${reorder}</div>
+    <h2 class="sec">Top products — this week</h2><div class="card">${top}</div>
+    <h2 class="sec">Recent activity</h2><div class="card">${logs}</div>`;
 }
 
 function renderInsights(){
   const el=document.getElementById('insightsList');
   if(!state.products.length){
-    el.innerHTML=`<div class="card empty"><div class="big">🔮</div>
-      <p><b>StockSense learns your sales, predicts demand, and proves its own accuracy.</b><br>
-      Add products and record sales — the feed will tell you what will run out, when to reorder, and how reliable each forecast is.</p>
-      <button class="btn gold" onclick="loadDemo()">Load demo shop data</button>
-      <div style="height:8px"></div>
-      <button class="btn ghost" onclick="go('products',document.querySelector('[data-scr=products]'))">Add my first product</button>
-    </div>`;
-    return;
-  }
-  const {items}=cache();
-  if(!items.length){
-    el.innerHTML=`<div class="card empty"><div class="big">🌱</div>
-      <p>Everything looks steady. Keep recording sales — predictions get sharper with every entry.</p></div>`;
-    return;
-  }
-  el.innerHTML='<h2 class="sec">Predictions & insights</h2>'+items.map(i=>`
-    <div class="card insight ${i.cls}">
-      <div class="dot">${i.icon}</div>
-      <div><h3>${esc(i.title)}</h3><p>${i.body}</p></div>
-    </div>`).join('');
-}
-
-function renderProducts(){
-  const el=document.getElementById('productList');
-  if(!state.products.length){el.innerHTML=`<div class="card empty"><p>No products yet.</p></div>`;return;}
-  const {analyzed}=cache();
+    el.innerHTML=`<div class="card empty"><div class="big">🔮</div><p>No products yet — predictions appear once products and sales exist.</p></div>`;return;}
+  const {items,analyzed}=cache();
   const order={critical:0,watch:1,good:2,idle:3};
   const sorted=[...analyzed].sort((x,y)=>order[x.a.status]-order[y.a.status]);
-  el.innerHTML=sorted.map(({p,a})=>{
+  const feed=items.length?items.map(i=>`<div class="card insight ${i.cls}"><div class="dot">${i.icon}</div>
+    <div><h3>${esc(i.title)}</h3><p>${i.body}</p></div></div>`).join('')
+    :`<div class="card empty"><p>Everything looks steady — keep recording sales.</p></div>`;
+  const prods=sorted.map(({p,a})=>{
     const badge={critical:'Reorder now',watch:'Low soon',good:'Healthy',idle:'No sales yet'}[a.status];
-    const run=a.status==='idle'
-      ? `Record sales to unlock predictions`
-      : a.daysLeft===null||a.daysLeft>60
-        ? `Selling <b>${a.rate.toFixed(1)}</b>/day · stock covers <b>60+ days</b>`
-        : `Selling <b>${a.rate.toFixed(1)}</b>/day · runs out in <b>~${a.daysLeft} day${a.daysLeft>1?'s':''}</b>`;
+    const run=a.status==='idle'?`Record sales to unlock predictions`
+      :a.daysLeft===null||a.daysLeft>60?`Selling <b>${a.rate.toFixed(1)}</b>/day · stock covers <b>60+ days</b>`
+      :`Selling <b>${a.rate.toFixed(1)}</b>/day · runs out in <b>~${a.daysLeft} day${a.daysLeft>1?'s':''}</b>`;
     return `<div class="card prod">
-      <div class="prod-top">
-        <div>
-          <div class="prod-name">${esc(p.name)}</div>
-          <div class="prod-meta"><b>${p.stock}</b> ${esc(p.unit)} in stock · ${fmtN(p.price)} each</div>
-        </div>
-        <span class="badge ${a.status}">${badge}</span>
-      </div>
-      <div class="strip-wrap">
-        <div class="strip-label"><span>Past 14 days</span><span class="fut">Next 14 days (predicted)</span></div>
-        ${stripSVG(a)}
-      </div>
-      <div class="prod-foot">
-        <div class="runout b-${a.status}">${run}</div>
-        <div class="mini-actions">
-          <button class="mini-btn restock" onclick="openRestock('${p.id}')">＋ Stock</button>
-          <button class="mini-btn del" onclick="delProduct('${p.id}')">✕</button>
-        </div>
-      </div>
-      ${explainHTML(p,a)}
-    </div>`;
+      <div class="prod-top"><div><div class="prod-name">${esc(p.name)}</div>
+        <div class="prod-meta"><b>${p.stock}</b> ${esc(p.unit)} in stock · ${fmtN(p.price)} each</div></div>
+        <span class="badge ${a.status}">${badge}</span></div>
+      <div class="strip-wrap"><div class="strip-label"><span>Past 14 days</span><span class="fut">Next 14 days (predicted)</span></div>${stripSVG(a)}</div>
+      <div class="prod-foot"><div class="runout b-${a.status}">${run}</div>
+        ${isAdmin()?`<div class="mini-actions"><button class="mini-btn restock" onclick="openRestock('${p.id}')">＋ Stock</button></div>`:''}</div>
+      ${explainHTML(p,a)}</div>`;
   }).join('');
+  el.innerHTML=`<h2 class="sec">Predictions & insights</h2>${feed}<h2 class="sec">Product forecasts</h2>${prods}`;
 }
 
 function renderSell(){
   const el=document.getElementById('sellGrid');
-  if(!state.products.length){el.innerHTML=`<div class="card empty" style="grid-column:1/-1"><p>Add products first, then record sales here with one tap.</p></div>`;return;}
-  el.innerHTML=state.products.map(p=>`
-    <button class="sell-tile" onclick="openSell('${p.id}')">
-      <div class="nm">${esc(p.name)}</div>
-      <div class="st ${p.stock<=5?'low':''}">${p.stock} ${esc(p.unit)} left · ${fmtN(p.price)}</div>
-    </button>`).join('');
+  if(!state.products.length){el.innerHTML=`<div class="card empty" style="grid-column:1/-1"><p>No products available. An administrator needs to add products first.</p></div>`;return;}
+  el.innerHTML=state.products.map(p=>`<button class="sell-tile" onclick="openSell('${p.id}')">
+    <div class="nm">${esc(p.name)}</div>
+    <div class="st ${p.stock<=5?'low':''}">${p.stock} ${esc(p.unit)} left · ${fmtN(p.price)}</div></button>`).join('');
 }
 
 function renderTrends(){
   const el=document.getElementById('trendsArea');
   const {analyzed,sysAcc}=cache();
-  if(state.sales.length<3){
-    el.innerHTML=`<div class="card empty"><div class="big">🎯</div><p>Accuracy and trends appear after a few days of sales data.</p></div>`;return;
-  }
-
-  // accuracy hero
-  const hero=`<div class="card acc-hero">
-    <div class="lbl">Overall forecast accuracy</div>
+  if(state.sales.length<3){el.innerHTML=`<div class="card empty"><div class="big">🎯</div><p>Accuracy appears after a few days of sales data.</p></div>`;return;}
+  const hero=`<div class="card acc-hero"><div class="lbl">Overall forecast accuracy</div>
     <div class="huge">${sysAcc===null?'—':sysAcc+'%'}</div>
-    <p>Walk-forward backtest over the last 7 days: for every product, each day was predicted using only the data before it, then compared with actual sales. Error metric: weighted absolute percentage error (WAPE).</p>
-  </div>`;
-
-  // per-product method table
+    <p>Walk-forward backtest over the last 7 days: each day was predicted using only earlier data, then compared with actual sales. Error metric: weighted absolute percentage error (WAPE).</p></div>`;
   const perProd=analyzed.filter(x=>x.a.best.accuracy!==null).map(({p,a})=>{
-    const chips=a.methods.map(m=>
-      `<span style="font-size:.62rem;font-family:var(--font-mono);padding:3px 7px;border-radius:99px;
-        background:${m.key===a.best.key?'var(--mint-soft)':'var(--cream-2)'};
-        color:${m.key===a.best.key?'var(--pine-2)':'var(--mute)'};font-weight:600">
-        ${m.name.split(' ')[0]} ${m.accuracy===null?'—':m.accuracy+'%'}</span>`).join(' ');
+    const chips=a.methods.map(m=>`<span style="font-size:.62rem;font-family:var(--font-mono);padding:3px 7px;border-radius:99px;
+      background:${m.key===a.best.key?'var(--mint-soft)':'var(--cream-2)'};color:${m.key===a.best.key?'var(--pine-2)':'var(--mute)'};font-weight:600">
+      ${m.name.split(' ')[0]} ${m.accuracy===null?'—':m.accuracy+'%'}</span>`).join(' ');
     return `<div style="padding:10px 0;border-bottom:1px solid var(--cream-2)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
         <b style="font-size:.8rem">${esc(p.name)}</b>
-        <span style="font-family:var(--font-mono);font-size:.78rem;font-weight:700;color:var(--emerald)">${a.best.accuracy}%</span>
-      </div>
-      <div style="display:flex;gap:5px;flex-wrap:wrap">${chips}</div>
-    </div>`;
-  }).join('');
-
-  // 14-day revenue line
-  const days=14,start=today0()-(days-1)*DAY;
-  const revArr=new Array(days).fill(0);
-  for(const s of state.sales){
-    const i=Math.floor((s.t-start)/DAY);
-    if(i>=0&&i<days){const p=state.products.find(x=>x.id===s.p);if(p)revArr[i]+=s.q*p.price;}
-  }
-  const maxR=Math.max(1,...revArr);
-  const W=320,H=110;
-  const pts=revArr.map((v,i)=>`${(i/(days-1)*(W-20)+10).toFixed(1)},${(H-15-(v/maxR)*(H-30)).toFixed(1)}`);
-  const line=`<svg viewBox="0 0 ${W} ${H}">
-    <polyline points="${pts.join(' ')}" fill="none" stroke="#0A4A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="10,${H-15} ${pts.join(' ')} ${W-10},${H-15}" fill="#0A4A39" opacity="0.07"/>
-    ${pts.map(pt=>`<circle cx="${pt.split(',')[0]}" cy="${pt.split(',')[1]}" r="2.4" fill="#DFA124"/>`).join('')}
-  </svg>`;
-
-  // day-of-week bars
+        <span style="font-family:var(--font-mono);font-size:.78rem;font-weight:700;color:var(--emerald)">${a.best.accuracy}%</span></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">${chips}</div></div>`;}).join('');
   const dowTot=new Array(7).fill(0);
   for(const s of state.sales){const p=state.products.find(x=>x.id===s.p);if(p)dowTot[new Date(s.t).getDay()]+=s.q*p.price;}
-  const dmax=Math.max(1,...dowTot);
-  const labels=['Su','Mo','Tu','We','Th','Fr','Sa'];
-  const bw2=34;
-  const dow=`<svg viewBox="0 0 ${7*bw2+20} 120">
-    ${dowTot.map((v,i)=>{
-      const h=(v/dmax)*85;
-      return `<rect x="${10+i*bw2+5}" y="${100-h}" width="${bw2-12}" height="${Math.max(2,h)}" rx="4" fill="${v===dmax?'#DFA124':'#0A4A39'}" opacity="${v===dmax?1:.85}"/>
-      <text x="${10+i*bw2+bw2/2-1}" y="114" text-anchor="middle" font-size="10" fill="#6E7A72" font-family="Sora">${labels[i]}</text>`;
-    }).join('')}
-  </svg>`;
-
-  el.innerHTML=`
-    <h2 class="sec">Forecast accuracy</h2>
-    ${hero}
+  const dmax=Math.max(1,...dowTot),labels=['Su','Mo','Tu','We','Th','Fr','Sa'],bw2=34;
+  const dow=`<svg viewBox="0 0 ${7*bw2+20} 120">${dowTot.map((v,i)=>{
+    const h=(v/dmax)*85;
+    return `<rect x="${10+i*bw2+5}" y="${100-h}" width="${bw2-12}" height="${Math.max(2,h)}" rx="4" fill="${v===dmax?'#DFA124':'#0A4A39'}" opacity="${v===dmax?1:.85}"/>
+    <text x="${10+i*bw2+bw2/2-1}" y="114" text-anchor="middle" font-size="10" fill="#6E7A72" font-family="Sora">${labels[i]}</text>`;}).join('')}</svg>`;
+  el.innerHTML=`<h2 class="sec">Forecast accuracy</h2>${hero}
     <h2 class="sec">Method comparison — best method per product</h2>
     <div class="card">${perProd||'<p style="font-size:.8rem;color:var(--mute)">Backtesting needs about a week of sales history.</p>'}</div>
-    <h2 class="sec">Daily revenue — last 14 days</h2>
-    <div class="card chart-card">${line}
-      <div class="legend"><span><i style="background:#0A4A39"></i>Revenue per day</span></div></div>
     <h2 class="sec">Sales by day of week</h2>
-    <div class="card chart-card">${dow}
-      <div class="legend"><span><i style="background:#DFA124"></i>Busiest day</span></div></div>`;
+    <div class="card chart-card">${dow}<div class="legend"><span><i style="background:#DFA124"></i>Busiest day</span></div></div>`;
+}
+
+/* =========================================================
+   RENDER — Admin panel
+========================================================= */
+function renderUsers(){
+  document.getElementById('userList').innerHTML=state.users.map(u=>`
+    <div class="user-row">
+      <div class="av">${initials(u.name)}</div>
+      <div class="info"><b>${esc(u.name)}</b><span>@${esc(u.username)}</span></div>
+      <span class="badge role ${u.role==='staff'?'staff':''}">${u.role==='admin'?'Admin':'Attendant'}</span>
+      ${u.id!==session.id?`<button class="mini-btn del" onclick="delUser('${u.id}')">✕</button>`:'<span style="font-size:.6rem;color:var(--mute)">you</span>'}
+    </div>`).join('');
+}
+function renderAdminProducts(){
+  const el=document.getElementById('adminProducts');
+  if(!state.products.length){el.innerHTML='<div class="card empty"><p>No products yet.</p></div>';return;}
+  el.innerHTML=state.products.map(p=>`<div class="card">
+    <div class="prod-top"><div><div class="prod-name">${esc(p.name)}</div>
+      <div class="prod-meta"><b>${p.stock}</b> ${esc(p.unit)} · ${fmtN(p.price)} each · lead time <b>${p.lead||3}d</b></div></div></div>
+    <div class="prod-foot"><div class="runout">Stock value <b>${fmtN(p.stock*p.price)}</b></div>
+      <div class="mini-actions">
+        <button class="mini-btn restock" onclick="openRestock('${p.id}')">＋ Stock</button>
+        <button class="mini-btn edit" onclick="openEdit('${p.id}')">Edit</button>
+        <button class="mini-btn del" onclick="delProduct('${p.id}')">✕</button></div></div></div>`).join('');
+}
+function renderSettings(){
+  const S=state.settings;
+  document.getElementById('sShop').value=S.shop||'';
+  document.getElementById('sOwner').value=S.owner||'';
+  document.getElementById('sWarn').value=S.warnDays;
+  document.getElementById('sBuffer').value=S.buffer;
+  document.getElementById('sCover').value=S.cover;
+  const stockValue=state.products.reduce((s,p)=>s+p.stock*p.price,0);
+  document.getElementById('sysStats').innerHTML=`
+    <div class="stat-line"><span>Registered products</span><b>${state.products.length}</b></div>
+    <div class="stat-line"><span>Sales transactions recorded</span><b>${state.sales.length}</b></div>
+    <div class="stat-line"><span>Staff accounts</span><b>${state.users.length}</b></div>
+    <div class="stat-line"><span>Total stock value</span><b>${fmtN(stockValue)}</b></div>
+    <div class="stat-line"><span>Activity log entries</span><b>${state.log.length}</b></div>`;
 }
 
 /* =========================================================
    Actions
 ========================================================= */
 function go(scr,btn){
+  if(scr==='admin'&&!isAdmin()){toast('Administrator access required');return;}
+  cur=scr;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('scr-'+scr).classList.add('active');
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   window.scrollTo({top:0});
 }
+function goSub(id,btn){
+  document.querySelectorAll('.subscreen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sub-'+id).classList.add('active');
+  document.querySelectorAll('.subtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
 function toast(msg){
   const t=document.getElementById('toast');
   t.textContent=msg;t.classList.add('show');
   clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);
 }
+function addUser(){
+  if(!requireAdmin())return;
+  const name=document.getElementById('uName').value.trim();
+  const un=document.getElementById('uUser').value.trim().toLowerCase();
+  const role=document.getElementById('uRole').value;
+  const pass=document.getElementById('uPass').value;
+  if(!name||!un||!pass){toast('Fill in all fields');return;}
+  if(pass.length<4){toast('Password must be at least 4 characters');return;}
+  if(state.users.some(u=>u.username.toLowerCase()===un)){toast('That username is taken');return;}
+  state.users.push({id:uid(),name,username:un,pass,role,created:Date.now()});
+  logAct('admin',`Created ${role==='admin'?'administrator':'attendant'} account <b>${esc(name)}</b>`);
+  save();render();
+  document.getElementById('uName').value='';document.getElementById('uUser').value='';document.getElementById('uPass').value='';
+  toast(`${name} can now sign in`);
+}
+function delUser(id){
+  if(!requireAdmin())return;
+  const u=state.users.find(x=>x.id===id);
+  if(state.users.filter(x=>x.role==='admin').length<=1&&u.role==='admin'){toast('At least one administrator must remain');return;}
+  if(!confirm(`Remove ${u.name}'s account?`))return;
+  state.users=state.users.filter(x=>x.id!==id);
+  logAct('admin',`Removed account <b>${esc(u.name)}</b>`);save();render();toast('Account removed');
+}
 function addProduct(){
+  if(!requireAdmin())return;
   const name=document.getElementById('pName').value.trim();
   const stock=parseInt(document.getElementById('pStock').value)||0;
   const unit=document.getElementById('pUnit').value;
@@ -821,22 +937,53 @@ function addProduct(){
   const lead=parseInt(document.getElementById('pLead').value)||3;
   if(!name){toast('Give the product a name');return;}
   state.products.push({id:uid(),name,stock,unit,price,lead});
+  logAct('admin',`Added product <b>${esc(name)}</b> (${stock} ${esc(unit)})`);
   save();invalidate();render();
-  document.getElementById('pName').value='';document.getElementById('pStock').value='';
-  document.getElementById('pPrice').value='';
+  document.getElementById('pName').value='';document.getElementById('pStock').value='';document.getElementById('pPrice').value='';
   toast(`${name} added`);
 }
 function delProduct(id){
+  if(!requireAdmin())return;
   const p=state.products.find(x=>x.id===id);
   if(!confirm(`Delete ${p.name} and its sales history?`))return;
   state.products=state.products.filter(x=>x.id!==id);
   state.sales=state.sales.filter(s=>s.p!==id);
+  logAct('admin',`Deleted product <b>${esc(p.name)}</b>`);
   save();invalidate();render();toast('Deleted');
 }
+function openEdit(id){
+  if(!requireAdmin())return;
+  const p=state.products.find(x=>x.id===id);
+  const np=prompt(`New selling price for ${p.name} (₦)`,p.price);
+  if(np===null)return;
+  const v=parseFloat(np);
+  if(isNaN(v)||v<0){toast('Enter a valid price');return;}
+  const old=p.price;p.price=v;
+  logAct('admin',`Changed <b>${esc(p.name)}</b> price ${fmtN(old)} → ${fmtN(v)}`);
+  save();invalidate();render();toast('Price updated');
+}
+function saveSettings(){
+  if(!requireAdmin())return;
+  const S=state.settings;
+  S.shop=document.getElementById('sShop').value.trim()||'StockSense';
+  S.owner=document.getElementById('sOwner').value.trim();
+  S.warnDays=Math.max(1,parseInt(document.getElementById('sWarn').value)||4);
+  S.buffer=Math.max(0,parseInt(document.getElementById('sBuffer').value)||30);
+  S.cover=Math.max(1,parseInt(document.getElementById('sCover').value)||7);
+  logAct('admin','Updated system settings');
+  save();invalidate();render();toast('Settings saved');
+}
+function clearSales(){
+  if(!requireAdmin())return;
+  if(!confirm('Delete all recorded sales? Products and accounts stay.'))return;
+  state.sales=[];logAct('admin','Cleared all sales history');
+  save();invalidate();render();toast('Sales history cleared');
+}
 
+/* sheet */
 let sheetMode='sell',sheetPid=null,qty=1;
 function openSell(id){sheetMode='sell';openSheet(id,'Record sale','How many sold?');}
-function openRestock(id){sheetMode='restock';openSheet(id,'Add stock','How many arrived?');}
+function openRestock(id){if(!requireAdmin())return;sheetMode='restock';openSheet(id,'Add stock','How many arrived?');}
 function openSheet(id,title,sub){
   sheetPid=id;qty=1;
   const p=state.products.find(x=>x.id===id);
@@ -852,19 +999,20 @@ document.getElementById('sheetConfirm').onclick=()=>{
   if(sheetMode==='sell'){
     if(qty>p.stock&&!confirm(`Only ${p.stock} ${p.unit} in stock. Record anyway?`))return;
     p.stock=Math.max(0,p.stock-qty);
-    state.sales.push({p:p.id,q:qty,t:Date.now()});
+    state.sales.push({p:p.id,q:qty,t:Date.now(),by:session.id});
+    logAct('sale',`Sold <b>${qty} ${esc(p.unit)}</b> of ${esc(p.name)} — ${fmtN(qty*p.price)}`);
     toast(`Sold ${qty} ${p.unit} of ${p.name}`);
   }else{
     p.stock+=qty;
+    logAct('stock',`Restocked <b>${qty} ${esc(p.unit)}</b> of ${esc(p.name)}`);
     toast(`Added ${qty} ${p.unit} to ${p.name}`);
   }
   save();invalidate();render();closeSheet();
 };
 
-/* =========================================================
-   Demo data — realistic provision shop, 28 days of sales
-========================================================= */
+/* demo data */
 function loadDemo(){
+  if(!requireAdmin())return;
   const mk=(name,unit,price,stock,lead)=>({id:uid(),name,unit,price,stock,lead});
   const milk=mk('Peak Milk 400g','tins',2800,9,3);
   const rice=mk('Rice 5kg','bags',9500,22,5);
@@ -877,24 +1025,23 @@ function loadDemo(){
   const base={[milk.id]:3.2,[rice.id]:1.1,[sugar.id]:1.8,[oil.id]:1.5,[noodles.id]:1.6,[soap.id]:0.15};
   const rising={[noodles.id]:1.9,[milk.id]:1.3};
   for(let d=27;d>=0;d--){
-    const t0=today0()-d*DAY;
-    const dow=new Date(t0).getDay();
+    const t0=today0()-d*DAY,dow=new Date(t0).getDay();
     const wkF=(dow===5||dow===6)?1.6:(dow===0?0.7:1);
     for(const p of state.products){
       let r=base[p.id]*wkF;
       if(rising[p.id])r*=1+((27-d)/27)*(rising[p.id]-1);
-      let n=Math.floor(r)+(Math.random()<(r%1)?1:0);
-      for(let k=0;k<n;k++){
-        const q=Math.random()<0.25?2:1;
-        state.sales.push({p:p.id,q,t:t0+Math.floor(Math.random()*13+7)*3600000});
-      }
+      const n=Math.floor(r)+(Math.random()<(r%1)?1:0);
+      for(let k=0;k<n;k++)state.sales.push({p:p.id,q:Math.random()<0.25?2:1,t:t0+Math.floor(Math.random()*13+7)*3600000,by:session.id});
     }
   }
+  logAct('admin','Loaded demo shop data (6 products, 28 days of sales)');
   save();invalidate();render();
-  toast('Demo shop loaded — check the Accuracy tab!');
+  go('dash',document.querySelector('[data-scr=dash]'));
+  toast('Demo data loaded');
 }
 
-render();
+document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('luser').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lpass').focus();});
 </script>
 </body>
 </html>
